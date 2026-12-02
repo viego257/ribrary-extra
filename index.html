@@ -9,44 +9,67 @@
 <section class="score"><div class="fighter"><div class="avatar">🛡️</div><div><div class="name">YOU <span style="color:var(--blue)">— DUELIST</span></div><div class="hpbar"><div class="hpfill" id="pbar"></div></div><div class="hptext"><span id="php">24</span> / 24 HP</div></div></div><div class="vs">VS</div><div class="fighter enemy"><div><div class="name">RIVAL <span style="color:var(--red)">— IRON WRAITH</span></div><div class="hpbar"><div class="hpfill" id="ebar"></div></div><div class="hptext"><span id="ehp">24</span> / 24 HP</div></div><div class="avatar">👹</div></div></section>
 <section class="panel"><div class="panelhead"><div class="label">SINGLE LANE <span style="color:#606860">/ ENEMY INTENT</span></div><div class="intent" id="intent"></div></div><div class="match-label" id="deckMatch"></div><div class="arena"><div class="fighter-card"><div class="portrait">🛡️</div><div class="f-label">あなたのページ</div></div><div class="collision">⚔ CLASH ⚔</div><div class="fighter-card enemy"><div class="portrait">👹</div><div class="f-label">相手の攻撃</div></div></div><div class="rolllog" id="rolllog">ダイスはカードを選んだあとに振られる。</div><div class="log" id="log">相手の攻撃予告を見て、ページを選ぼう。</div><div class="statuses"><div class="statusbox"><div class="statushead">YOU / BUFF & DEBUFF</div><div class="statusline" id="pstatus"></div></div><div class="statusbox"><div class="statushead">RIVAL / BUFF & DEBUFF</div><div class="statusline" id="estatus"></div></div></div></section>
 <section><div class="handhead"><div class="handtitle">YOUR HAND <span style="color:#666">/ CHOOSE A PAGE</span></div><div class="counts">山札 <strong id="draw">6</strong>　｜　捨て札 <strong id="discard">0</strong>　｜　9枚</div></div><div class="hand" id="hand"></div><button class="play" id="play" disabled>ページを使う　↗</button><div class="legend"><span><i>⚔️</i>斬撃</span><span><i>🔨</i>打撃</span><span><i>🗡️</i>貫通</span><span><i>🛡️</i>防御</span><span><i>💨</i>回避</span></div><div class="rules"><b>ダイス勝負：</b>同じ番号のダイスを対決。攻撃は勝つと出目分のダメージ。防御は勝てば無効化、負けても出目分を軽減。回避は勝てば無傷で反撃1。<br><b>火傷：</b>ターン終了時、威力分の固定ダメージ。回数が1減少。 <b>出血：</b>攻撃ダイス判定時、威力分の固定ダメージ。判定後、回数が1減少。 <b>破裂：</b>攻撃を受けた時、威力分の固定ダメージ。被ダメージ後、回数が1減少。 <b>呼吸：</b>ダイス判定時、威力×5%でクリティカル（ダメージ+20%）。クリティカル発動後、またはターン終了時に回数が1減少。</div></section><footer class="footer"><span>BREAKLINE // 9 PAGE DECK</span><span>出目を読み、火をつなげ。</span></footer></main><div class="overlay" id="overlay"><div class="modal"><div id="resultIcon" style="font-size:40px">🏆</div><h1 id="resultTitle">VICTORY</h1><p id="resultText"></p><button onclick="startGame()">もう一度戦う</button></div></div>
-<div class="deck-select" id="deckSelect"><div class="picker"><h1>CHOOSE YOUR DECK</h1><p>戦う前にデッキを選択。相手も4つのテーマからデッキを選び、勝負が始まります。</p><div class="deck-options" id="deckOptions"></div><button class="begin" id="beginBattle" disabled>デッキを選んで対戦開始</button></div></div>
+<div class="deck-select" id="deckSelect"><div class="picker"><h1>CHOOSE YOUR DECK</h1><p>戦う前にデッキを選択。相手も4つのテーマからランダムにデッキを選び、勝負が始まります。</p><div class="deck-options" id="deckOptions"></div><button class="begin" id="beginBattle" disabled>デッキを選んで対戦開始</button></div></div>
 <script>
 const D=(type,min,max,effect=null)=>({type,min,max,effect});
-const pages=[
-{id:'ember',name:'熾火の連撃',dice:[D('evade',5,9,{counter:1}),D('slash',6,9,{status:'burn',power:1,count:1,threshold:4,bonusCount:1})],text:'S的中：火傷 威力1/回数1。火傷回数4以上なら回数+1。'},
-{id:'redline',name:'赤線斬り',dice:[D('slash',5,8,{status:'bleed',power:1,count:2}),D('slash',6,9,{status:'bleed',power:1,count:1})],text:'的中時、出血 威力1を付与。回数を重ねる連撃。'},
-{id:'hellfire',name:'獄炎槌',dice:[D('blunt',5,9,{status:'burn',power:2,count:2})],text:'的中時、火傷 威力2/回数2。'},
-{id:'pierce',name:'裂き穿ち',dice:[D('pierce',5,9,{status:'rupture',power:2,count:2}),D('pierce',4,8,{status:'bleed',power:1,count:2})],text:'貫通で破裂を刻み、出血を重ねる。'},
-{id:'guard',name:'炎守り',dice:[D('defense',5,9),D('slash',5,8,{status:'burn',power:1,count:2})],text:'防御の後、斬撃が的中すれば火傷1/2。'},
-{id:'twin',name:'双炎',dice:[D('slash',4,8,{status:'burn',power:1,count:1}),D('blunt',5,9,{status:'burn',power:1,count:1,threshold:4,bonusCount:1})],text:'斬撃から打撃へ。火傷回数4以上なら追加付与。'},
-{id:'breath',name:'呼吸法・火渡り',self:{status:'breath',power:2,count:3},dice:[D('slash',4,8,{status:'burn',power:1,count:1}),D('pierce',5,9,{status:'rupture',power:1,count:2})],text:'使用時、呼吸 威力2/回数3。会心率10%。'},
-{id:'ash',name:'灰砕き',dice:[D('blunt',6,9,{status:'rupture',power:1,count:2}),D('slash',5,8,{status:'burn',power:1,count:1,threshold:4,bonusCount:1})],text:'破裂を付けて追撃。火傷回数4以上なら追加。'},
-{id:'wind',name:'風渡り',dice:[D('evade',7,9,{counter:2}),D('evade',4,8,{counter:1}),D('pierce',5,9,{status:'bleed',power:2,count:1})],text:'二度かわして貫通。的中時、出血 威力2/回数1。'}
+
+const page=(name,dice,text,self=null)=>({name,dice,text,self});
+const deckDefs=[
+{id:'burn',name:'火傷・焔の連鎖',icon:'🔥',desc:'火傷の威力と回数を重ね、ターン終了時の固定ダメージで焼き切る。',cards:[
+page('熾火断ち',[D('evade',5,8,{counter:1}),D('slash',6,9,{status:'burn',power:1,count:2,threshold:4,bonusCount:1})],'回避から斬撃。火傷回数4以上なら追加で回数+1。'),
+page('炉心の鐘',[D('blunt',5,9,{status:'burn',power:2,count:2})],'打撃的中で火傷 威力2/回数2。'),
+page('灰燼の長槍',[D('pierce',4,8,{status:'burn',power:1,count:1}),D('slash',7,10,{status:'burn',power:1,count:1})],'貫通から斬撃へ。二度火傷を刻む。'),
+page('煙幕守り',[D('defense',6,9),D('blunt',4,7,{status:'burn',power:1,count:2})],'防御で受け、打撃的中で火傷 威力1/回数2。'),
+page('野火の歩法',[D('evade',7,9,{counter:2}),D('slash',5,8,{status:'burn',power:2,count:1})],'回避反撃から高威力の火傷を狙う。'),
+page('灼熱彗星',[D('blunt',5,10,{status:'burn',power:2,count:1,threshold:4,bonusCount:1})],'火傷 威力2。火傷回数4以上なら回数+1。'),
+page('焦炎の双刃',[D('slash',4,7,{status:'burn',power:1,count:1}),D('slash',8,10,{status:'burn',power:1,count:1})],'低出目から高出目へつなぐ二連斬。'),
+page('窯輪の穿ち',[D('blunt',6,8,{status:'burn',power:1,count:2}),D('pierce',6,9,{status:'burn',power:1,count:1})],'打撃で火を起こし、貫通で追撃。'),
+page('最後の火種',[D('evade',4,9,{counter:1}),D('slash',5,9,{status:'burn',power:1,count:2}),D('blunt',7,10,{status:'burn',power:1,count:1})],'回避から斬撃・打撃の三段攻め。')
+]},
+{id:'bleed',name:'出血・裂傷連舞',icon:'🩸',desc:'攻撃ダイスを連続で当て、判定ごとの出血ダメージを重ねる。',cards:[
+page('静脈縫い',[D('pierce',7,9,{status:'bleed',power:1,count:3}),D('pierce',3,6,{status:'bleed',power:1,count:1})],'貫通二連。出血 威力1を長く残す。'),
+page('動脈弧斬',[D('slash',5,7,{status:'bleed',power:2,count:1}),D('evade',6,9,{counter:1})],'威力2の出血を刻み、回避で返す。'),
+page('開路の一閃',[D('slash',8,11,{status:'bleed',power:1,count:2})],'高出目の斬撃。出血 威力1/回数2。'),
+page('血針の返し',[D('pierce',5,8,{status:'bleed',power:1,count:2}),D('slash',4,6,{status:'bleed',power:1,count:1})],'貫通のあと、低速の斬撃で出血を追加。'),
+page('赤壁の返刃',[D('defense',3,6),D('slash',5,10,{status:'bleed',power:2,count:2})],'防御から威力2の出血斬り。'),
+page('失血鎚',[D('blunt',6,10,{status:'bleed',power:1,count:3}),D('slash',2,7,{status:'bleed',power:1,count:1})],'打撃で出血を長く残し、斬撃で追う。'),
+page('紅雨乱舞',[D('slash',3,5,{status:'bleed',power:1,count:1}),D('slash',7,9,{status:'bleed',power:1,count:2}),D('pierce',9,11,{status:'bleed',power:2,count:1})],'三連撃。最後の貫通は出血 威力2。'),
+page('追血の歩み',[D('evade',5,7,{counter:1}),D('blunt',4,9,{status:'bleed',power:1,count:2})],'回避反撃から出血打撃へ。'),
+page('断末の糸',[D('pierce',9,12,{status:'bleed',power:2,count:2}),D('defense',4,6)],'高出目の貫通で重い出血を与える。')
+]},
+{id:'rupture',name:'破裂・崩壊圧',icon:'💥',desc:'攻撃を通して破裂を付与し、次に攻撃を受けた時の追加ダメージを狙う。',cards:[
+page('断層砕き',[D('blunt',8,11,{status:'rupture',power:2,count:2})],'大打撃で破裂 威力2/回数2。'),
+page('亀裂標',[D('slash',6,8,{status:'rupture',power:2,count:2})],'斬撃で破裂 威力2を刻む。'),
+page('割岩の穂先',[D('pierce',4,7,{status:'rupture',power:1,count:2}),D('blunt',7,8,{status:'rupture',power:1,count:1})],'貫通で破裂を重ね、打撃で追撃。'),
+page('破線の城壁',[D('defense',5,7),D('pierce',7,10,{status:'rupture',power:1,count:2})],'防御から破裂貫通へ。'),
+page('崩落ステップ',[D('blunt',3,6,{status:'rupture',power:1,count:2}),D('evade',8,10,{counter:1})],'打撃で亀裂を作り、回避で離脱。'),
+page('砕環の弧',[D('blunt',7,11,{status:'rupture',power:2,count:1}),D('slash',9,11,{status:'rupture',power:1,count:2})],'高威力の打撃から斬撃で破裂を延長。'),
+page('硝子割り',[D('pierce',6,8,{status:'rupture',power:2,count:2}),D('pierce',10,12,{status:'rupture',power:1,count:1})],'貫通二連。二打目は最大出目12。'),
+page('墓標の刃',[D('blunt',4,6,{status:'rupture',power:2,count:1}),D('slash',3,6,{status:'rupture',power:1,count:2})],'小さな打撃で破裂を起こし、斬撃で残す。'),
+page('終局穿孔',[D('pierce',3,5,{status:'rupture',power:2,count:2}),D('blunt',9,12,{status:'rupture',power:2,count:1}),D('defense',8,11)],'貫通・重打撃の三段ページ。')
+]},
+{id:'breath',name:'呼吸・息吹の連撃',icon:'🫁',desc:'ページごとに呼吸を得て、クリティカル率と多段攻撃を高める。',cards:[
+page('静息の構え',[D('slash',3,8),D('evade',6,8,{counter:1})],'呼吸 威力1/回数2。斬撃から回避。',{status:'breath',power:1,count:2}),
+page('脈動鎚',[D('blunt',3,9)],'呼吸 威力2/回数2。確かな打撃。',{status:'breath',power:2,count:2}),
+page('吐息の槍',[D('pierce',2,6),D('slash',9,12)],'呼吸 威力3/回数1。貫通から斬撃へ。',{status:'breath',power:3,count:1}),
+page('鼓動の壁',[D('defense',9,12),D('blunt',5,7)],'呼吸 威力2/回数3。防御を崩して打つ。',{status:'breath',power:2,count:3}),
+page('風踏み',[D('evade',3,7,{counter:2}),D('pierce',8,11)],'呼吸 威力1/回数3。回避反撃から貫通。',{status:'breath',power:1,count:3}),
+page('蒼天割り',[D('slash',5,6),D('blunt',4,5),D('evade',10,12,{counter:2})],'呼吸 威力2/回数2。斬撃・打撃の後に離脱。',{status:'breath',power:2,count:2}),
+page('深呼吸斬',[D('slash',10,13)],'呼吸 威力3/回数2。最大出目13の斬撃。',{status:'breath',power:3,count:2}),
+page('酸素針',[D('pierce',3,4),D('defense',2,5)],'呼吸 威力1/回数1。小さな貫通と防御。',{status:'breath',power:1,count:1}),
+page('満肺の一撃',[D('blunt',10,13),D('slash',2,4),D('pierce',9,10)],'呼吸 威力3/回数1。三属性を続けて放つ。',{status:'breath',power:3,count:1})
+]}
 ];
-const enemyPages=[
-{name:'鉄拳の二連打',icon:'👊',dice:[D('blunt',4,8),D('slash',5,9)]},
-{name:'叩きつけ',icon:'🔩',dice:[D('blunt',6,9,{status:'rupture',power:1,count:1})]},
-{name:'引き裂き',icon:'🗡️',dice:[D('slash',4,8,{status:'bleed',power:1,count:2}),D('slash',4,8),D('blunt',5,8)]},
-{name:'踏み込み',icon:'🦶',dice:[D('blunt',5,9),D('pierce',3,7)]},
-{name:'粉砕拳',icon:'💥',dice:[D('blunt',5,9,{status:'burn',power:1,count:2}),D('blunt',4,7)]},
-{name:'連環打',icon:'⚙️',dice:[D('slash',4,8),D('slash',5,9)]},
-{name:'重撃',icon:'🔨',dice:[D('blunt',6,9),D('pierce',4,8,{status:'rupture',power:1,count:1})]},
-{name:'乱れ斬り',icon:'🗡️',dice:[D('slash',3,7),D('slash',5,9),D('blunt',4,8)]},
-{name:'崩拳',icon:'🥊',dice:[D('blunt',5,9),D('blunt',5,8)]}
-];
-const deckThemes={burn:{name:'火傷・焔の連鎖',icon:'🔥',desc:'火傷の威力と回数を重ね、ターン終了時の固定ダメージで焼き切る。',prefix:'焔'},bleed:{name:'出血・裂傷連舞',icon:'🩸',desc:'攻撃ダイスを連続で当て、判定ごとに出血ダメージを積み上げる。',prefix:'血'},rupture:{name:'破裂・崩壊圧',icon:'💥',desc:'大きな攻撃を通して破裂を付与し、被ダメージごとの追加ダメージを狙う。',prefix:'砕'},breath:{name:'呼吸・息吹の連撃',icon:'🫁',desc:'呼吸の威力を高め、クリティカル率と連撃で押し切る。',prefix:'息'}};
-function makeThemeDeck(theme){return pages.map((base,i)=>{const dice=base.dice.map(d=>{if(!['slash','blunt','pierce'].includes(d.type))return {...d};if(theme==='breath')return {...d,effect:null};const power=theme==='burn'?(i%3===0?2:1):theme==='rupture'?(i%2?2:1):1;const count=theme==='bleed'?(i%3)+1:theme==='rupture'?(i%2)+1:theme==='burn'?2:1;const effect={status:theme,power,count};if(theme==='burn'){effect.threshold=4;effect.bonusCount=1}return {...d,effect}});return {...base,name:deckThemes[theme].prefix+'・'+base.name,dice,self:theme==='breath'?{status:'breath',power:1+(i%3),count:2}:null,text:theme==='breath'?'使用時に呼吸 威力'+(1+(i%3))+'/回数2を得る。攻撃ダイスで会心を狙う。':deckThemes[theme].name+'の効果を的中時に付与。'}})}
-const deckDefs=Object.keys(deckThemes).map(id=>({id,...deckThemes[id],cards:makeThemeDeck(id)}));
-function enemyDeckFor(theme){return enemyPages.map((base,i)=>({...base,dice:base.dice.map(d=>{if(theme==='breath'||!['slash','blunt','pierce'].includes(d.type))return {...d};return {...d,effect:{status:theme,power:1+(i%2),count:1}}})}))}
+function enemyDeckFor(theme){const deck=deckDefs.find(d=>d.id===theme)||deckDefs[0];return deck.cards.map(card=>({...card,dice:card.dice.map(d=>({...d,effect:d.effect?{...d.effect}:null})),self:card.self?{...card.self}:null}))}
 let selectedDeckId=null;
-function showDeckSelect(){const panel=document.getElementById('deckSelect');if(!panel)return;panel.style.display='grid';const choices=document.getElementById('deckOptions');choices.innerHTML='';deckDefs.forEach(d=>{const b=document.createElement('button');b.className='deck-choice'+(d.id===selectedDeckId?' selected':'');b.innerHTML='<h2><span class="accent">'+d.icon+'</span>'+d.name+'</h2><p>'+d.desc+'</p><div class="deck-sample">9枚：'+d.cards.slice(0,3).map(c=>c.name).join('／')+' ほか</div>';b.onclick=()=>{selectedDeckId=d.id;showDeckSelect()};choices.appendChild(b)});const start=document.getElementById('beginBattle');start.disabled=!selectedDeckId;start.textContent=selectedDeckId?'対戦開始 — '+deckThemes[selectedDeckId].name:'デッキを選んで対戦開始';start.onclick=()=>{if(selectedDeckId)startGame(selectedDeckId)}}
+function showDeckSelect(){const panel=document.getElementById('deckSelect');if(!panel)return;panel.style.display='grid';const choices=document.getElementById('deckOptions');choices.innerHTML='';deckDefs.forEach(d=>{const b=document.createElement('button');b.className='deck-choice'+(d.id===selectedDeckId?' selected':'');b.innerHTML='<h2><span class="accent">'+d.icon+'</span>'+d.name+'</h2><p>'+d.desc+'</p><div class="deck-sample">9枚：'+d.cards.slice(0,3).map(c=>c.name).join('／')+' ほか</div>';b.onclick=()=>{selectedDeckId=d.id;showDeckSelect()};choices.appendChild(b)});const start=document.getElementById('beginBattle');start.disabled=!selectedDeckId;start.textContent=selectedDeckId?'対戦開始 — '+deckDefs.find(d=>d.id===selectedDeckId).name:'デッキを選んで対戦開始';start.onclick=()=>{if(selectedDeckId)startGame(selectedDeckId)}}
 const icons={slash:'⚔️',blunt:'🔨',pierce:'🗡️',defense:'🛡️',evade:'💨'};const labels={slash:'斬',blunt:'打',pierce:'貫',defense:'防',evade:'避'};const statusNames={burn:'火傷',bleed:'出血',rupture:'破裂',breath:'呼吸'};const statusIcons={burn:'🔥',bleed:'🩸',rupture:'💥',breath:'🫁'};
 function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function newStatuses(){return{burn:{power:0,count:0},bleed:{power:0,count:0},rupture:{power:0,count:0},breath:{power:0,count:0}}}
 let game;
 function startGame(deckId){if(!deckId){showDeckSelect();return}const playerDeck=deckDefs.find(d=>d.id===deckId),rivalDeck=deckDefs[Math.floor(Math.random()*deckDefs.length)];game={round:1,pHp:24,eHp:24,pStatus:newStatuses(),eStatus:newStatuses(),draw:shuffle(playerDeck.cards),discard:[],hand:[],enemyDraw:shuffle(enemyDeckFor(rivalDeck.id)),enemyDiscard:[],intent:null,selected:null,over:false,playerDeck,rivalDeck};if(rivalDeck.id==='breath')game.eStatus.breath={power:2,count:3};drawHand();nextIntent();document.getElementById('deckSelect').style.display='none';document.getElementById('overlay').classList.remove('show');document.getElementById('rolllog').textContent='ダイスはページを選んだあとに振られる。';setLog('相手の攻撃予告を見て、ページを選ぼう。');render()}
 function drawHand(){while(game.hand.length<3){if(!game.draw.length){if(!game.discard.length)break;game.draw=shuffle(game.discard);game.discard=[]}game.hand.push(game.draw.pop())}}
-function nextIntent(){if(!game.enemyDraw.length){game.enemyDraw=shuffle(game.enemyDiscard);game.enemyDiscard=[]}game.intent=game.enemyDraw.pop()||enemyPages[0]}
+function nextIntent(){if(!game.enemyDraw.length){game.enemyDraw=shuffle(game.enemyDiscard);game.enemyDiscard=[]}game.intent=game.enemyDraw.pop()||enemyDeckFor(game.rivalDeck.id)[0]}
 function setLog(t){document.getElementById('log').textContent=t}
 function roll(d){return Math.floor(Math.random()*(d.max-d.min+1))+d.min}
 function addStatus(target,name,power,count){if(!target[name])target[name]={power:0,count:0};target[name].power=Math.max(target[name].power,power);target[name].count+=count}
@@ -60,13 +83,64 @@ function triggerBleed(target,side,events){const s=target.statuses.bleed;if(s.cou
 function triggerRupture(target,side,events){const s=target.statuses.rupture;if(s.count>0&&s.power>0){const dmg=s.power;inflict(target,dmg);events.push(`${side}破裂-${dmg}`);reduceStatus(target.statuses,'rupture')}}
 function hitEffect(attacker,defender,d,events,side){if(!d.effect)return;const e=d.effect;if(e.status){let count=e.count;if(e.threshold&&defender.statuses.burn.count>=e.threshold)count+=e.bonusCount||0;addStatus(defender.statuses,e.status,e.power,count);events.push(`${side}に${statusNames[e.status]} 威力${e.power}/回数+${count}`)}}
 function maybeCrit(attacker,events,side){const b=attacker.statuses.breath;if(b.count<=0||b.power<=0)return false;const chance=Math.min(100,b.power*5);if(Math.random()*100<chance){reduceStatus(attacker.statuses,'breath');attacker.critSpent++;events.push(`${side}呼吸クリティカル！`);return true}return false}
-function attackDamage(attacker,defender,base,die,events,side,critical=false){let amount=critical?Math.round(base*1.2):base;inflict(defender,amount);triggerRupture(defender,side==='YOU'?'相手':'あなた',events);hitEffect(attacker,defender,die,events,side==='YOU'?'相手':'あなた');return amount}
-function resolve(){if(game.over||game.selected===null)return;const card=game.hand.splice(game.selected,1)[0],enemy=game.intent;game.selected=null;const player={hp:game.pHp,statuses:game.pStatus,critSpent:0},rival={hp:game.eHp,statuses:game.eStatus,critSpent:0};const events=[];let pTaken=0,eTaken=0;const startP=player.hp,startE=rival.hp;if(card.self)addStatus(player.statuses,card.self.status,card.self.power,card.self.count);for(let i=0;i<Math.max(card.dice.length,enemy.dice.length);i++){const pd=card.dice[i],ed=enemy.dice[i];if(pd?.type==='slash'||pd?.type==='blunt'||pd?.type==='pierce')triggerBleed(rival,'相手',events);if(ed)triggerBleed(player,'あなた',events);if(!pd&&ed){const ev=roll(ed),eCrit=maybeCrit(rival,events,'RIVAL');const dealt=eCrit?Math.round(ev*1.2):ev;pTaken+=dealt;inflict(player,dealt);triggerRupture(player,'あなた',events);if(ed.effect)hitEffect(rival,player,ed,events,'あなた');events.push(`敵${icons[ed.type]}${ev}→被弾${dealt}`);continue}if(pd&&!ed){if(pd.type==='defense'||pd.type==='evade'){events.push(`${icons[pd.type]}${roll(pd)}→余裕を確保`);if(pd.effect?.counter){eTaken+=pd.effect.counter;inflict(rival,pd.effect.counter)}}else{const pv=roll(pd),pCrit=maybeCrit(player,events,'YOU');eTaken+=attackDamage(player,rival,pv,pd,events,'YOU',pCrit);events.push(`${icons[pd.type]}${pv}→的中`)}continue}const pv=roll(pd),ev=roll(ed),pCrit=['slash','blunt','pierce'].includes(pd.type)?maybeCrit(player,events,'YOU'):false,eCrit=['slash','blunt','pierce'].includes(ed.type)?maybeCrit(rival,events,'RIVAL'):false;if(pd.type==='defense'){if(pv>=ev){if(pd.effect?.counter){eTaken+=pd.effect.counter;inflict(rival,pd.effect.counter)}events.push(`🛡️${pv} > ${icons[ed.type]}${ev} 防御${pd.effect?.counter?`・反撃${pd.effect.counter}`:''}`)}else{const dmg=Math.max(0,eCrit?Math.round(ev*1.2)-pv:ev-pv);pTaken+=dmg;inflict(player,dmg);triggerRupture(player,'あなた',events);if(ed.effect)hitEffect(rival,player,ed,events,'あなた');events.push(`🛡️${pv} < ${icons[ed.type]}${ev} 防御失敗-${dmg}`)}continue}if(pd.type==='evade'){if(pv>=ev){const counter=pd.effect?.counter||0;eTaken+=counter;inflict(rival,counter);events.push(`💨${pv} > ${icons[ed.type]}${ev} 回避${counter?`・反撃${counter}`:''}`)}else{pTaken+=ev;inflict(player,ev);triggerRupture(player,'あなた',events);if(ed.effect)hitEffect(rival,player,ed,events,'あなた');events.push(`💨${pv} < ${icons[ed.type]}${ev} 回避失敗-${ev}`)}continue}if(pv>ev){const dmg=attackDamage(player,rival,pv,pd,events,'YOU',pCrit);eTaken+=dmg;events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} 的中-${dmg}`)}else if(ev>pv){pTaken+=ev;inflict(player,ev);triggerRupture(player,'あなた',events);if(ed.effect)hitEffect(rival,player,ed,events,'あなた');events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} 被弾-${ev}`)}else{const p=attackDamage(player,rival,pv,pd,events,'YOU',pCrit);const rivalDamage=eCrit?Math.round(ev*1.2):ev;pTaken+=rivalDamage;inflict(player,rivalDamage);triggerRupture(player,'あなた',events);if(ed.effect)hitEffect(rival,player,ed,events,'あなた');eTaken+=p;events.push(`${icons[pd.type]}${pv} = ${icons[ed.type]}${ev} 相打ち`)} }
+function resolve(){
+if(game.over||game.selected===null)return;
+const card=game.hand.splice(game.selected,1)[0],enemy=game.intent;
+game.selected=null;
+const player={hp:game.pHp,statuses:game.pStatus,critSpent:0},rival={hp:game.eHp,statuses:game.eStatus,critSpent:0};
+const events=[],isAttack=d=>d&&['slash','blunt','pierce'].includes(d.type),isGuard=d=>d&&['defense','evade'].includes(d.type);
+const startP=player.hp,startE=rival.hp;
+if(card.self)addStatus(player.statuses,card.self.status,card.self.power,card.self.count);
+if(enemy.self)addStatus(rival.statuses,enemy.self.status,enemy.self.power,enemy.self.count);
+const landAttack=(attacker,defender,die,value,critical,side,reduction=0)=>{const amount=Math.max(0,(critical?Math.round(value*1.2):value)-reduction);if(amount>0){inflict(defender,amount);triggerRupture(defender,side==='YOU'?'相手':'あなた',events);hitEffect(attacker,defender,die,events,side==='YOU'?'相手':'あなた')}return amount};
+const counter=(die,target)=>{const amount=die.effect?.counter||0;if(amount>0){inflict(target,amount);events.push(`${icons[die.type]}反撃-${amount}`)}};
+for(let i=0;i<Math.max(card.dice.length,enemy.dice.length);i++){
+const pd=card.dice[i],ed=enemy.dice[i];
+if(isAttack(pd))triggerBleed(player,'あなた',events);
+if(isAttack(ed))triggerBleed(rival,'相手',events);
+if(!pd&&!ed)continue;
+if(isAttack(pd)&&!ed){const pv=roll(pd),crit=maybeCrit(player,events,'YOU'),amount=landAttack(player,rival,pd,pv,crit,'YOU');events.push(`${icons[pd.type]}${pv}→的中-${amount}`);continue}
+if(isAttack(ed)&&!pd){const ev=roll(ed),crit=maybeCrit(rival,events,'RIVAL'),amount=landAttack(rival,player,ed,ev,crit,'RIVAL');events.push(`敵${icons[ed.type]}${ev}→被弾-${amount}`);continue}
+if(isGuard(pd)&&!ed){events.push(`${icons[pd.type]}${roll(pd)}→構え`);continue}
+if(isGuard(ed)&&!pd){events.push(`敵${icons[ed.type]}${roll(ed)}→構え`);continue}
+const pv=roll(pd),ev=roll(ed),pAttack=isAttack(pd),eAttack=isAttack(ed);
+const pCrit=pAttack?maybeCrit(player,events,'YOU'):false,eCrit=eAttack?maybeCrit(rival,events,'RIVAL'):false;
+if(pAttack&&eAttack){
+if(pv>ev){const amount=landAttack(player,rival,pd,pv,pCrit,'YOU');events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} 的中-${amount}`)}
+else if(ev>pv){const amount=landAttack(rival,player,ed,ev,eCrit,'RIVAL');events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} 被弾-${amount}`)}
+else{landAttack(player,rival,pd,pv,pCrit,'YOU');landAttack(rival,player,ed,ev,eCrit,'RIVAL');events.push(`${icons[pd.type]}${pv} = ${icons[ed.type]}${ev} 相打ち`)}
+continue;
+}
+if(pAttack&&isGuard(ed)){
+if(ev>=pv){counter(ed,player);events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} ${ed.type==='evade'?'回避':'防御'}成功`)}
+else{const amount=landAttack(player,rival,pd,pv,pCrit,'YOU',ed.type==='defense'?ev:0);events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} 的中-${amount}`)}
+continue;
+}
+if(isGuard(pd)&&eAttack){
+if(pv>=ev){counter(pd,rival);events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} ${pd.type==='evade'?'回避':'防御'}成功`)}
+else{const amount=landAttack(rival,player,ed,ev,eCrit,'RIVAL',pd.type==='defense'?pv:0);events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} 被弾-${amount}`)}
+continue;
+}
+events.push(`${icons[pd.type]}${pv} ／ ${icons[ed.type]}${ev} 守勢`);
+}
+if(player.critSpent===0&&player.statuses.breath.count>0)reduceStatus(player.statuses,'breath');
+if(rival.critSpent===0&&rival.statuses.breath.count>0)reduceStatus(rival.statuses,'breath');
+triggerBurn(player,'あなた',events);triggerBurn(rival,'相手',events);
+game.pHp=player.hp;game.eHp=rival.hp;game.pStatus=player.statuses;game.eStatus=rival.statuses;
+game.discard.push(card);game.enemyDiscard.push(enemy);
+document.getElementById('rolllog').textContent=events.join('　／　')||'ダイスがぶつからなかった。';
+setLog(`${card.name}を使用。あなた−${startP-game.pHp} HP / 相手−${startE-game.eHp} HP。`);
+render();
+if(game.pHp<=0||game.eHp<=0){finish(game.eHp<=0);return}
+game.round++;nextIntent();drawHand();setTimeout(()=>{if(!game.over)render()},400)
+}
 
-if(player.critSpent===0&&player.statuses.breath.count>0)reduceStatus(player.statuses,'breath');if(rival.critSpent===0&&rival.statuses.breath.count>0)reduceStatus(rival.statuses,'breath');triggerBurn(player,'あなた',events);triggerBurn(rival,'相手',events);game.pHp=player.hp;game.eHp=rival.hp;game.pStatus=player.statuses;game.eStatus=rival.statuses;game.discard.push(card);game.enemyDiscard.push(enemy);document.getElementById('rolllog').textContent=events.join('　／　')||'ダイスがぶつからなかった。';setLog(`${card.name}を使用。あなた−${startP-game.pHp} HP / 相手−${startE-game.eHp} HP。`);render();if(game.pHp<=0||game.eHp<=0){finish(game.eHp<=0);return}game.round++;nextIntent();drawHand();setTimeout(()=>{if(!game.over)render()},400)}
 function finish(win){game.over=true;document.getElementById('resultIcon').textContent=win?'🏆':'💥';document.getElementById('resultTitle').textContent=win?'VICTORY':'DEFEAT';document.getElementById('resultText').textContent=win?'状態異常を重ね、相手を倒した！':'攻撃を受けきれなかった…。';document.getElementById('overlay').classList.add('show');render()}
 document.getElementById('play').addEventListener('click',resolve);document.getElementById('reset').addEventListener('click',showDeckSelect);showDeckSelect();
 </script></body></html>
+
+
+
 
 
 
