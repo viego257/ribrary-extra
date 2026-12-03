@@ -194,17 +194,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 .sample-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#e6e3d9;font-size:11px}
 .sample-heading span{color:#9eaaa7;font-size:9px}
 .sample-decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sample-deck-card{min-width:0;padding:11px;border:1px solid #ffffff20;border-left:4px solid #8c9896;border-radius:10px;background:linear-gradient(145deg,#1b2525,#131918)}
+.sample-deck-card{appearance:none;display:block;width:100%;min-width:0;padding:11px;border:1px solid #ffffff20;border-left:4px solid #8c9896;border-radius:10px;background:linear-gradient(145deg,#1b2525,#131918);color:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sample-deck-card:active{transform:scale(.99);border-color:#ffd27a88}
 .sample-deck-card.sample-burn{border-left-color:#ff765e}.sample-deck-card.sample-breath{border-left-color:#70d1a3}.sample-deck-card.sample-rupture{border-left-color:#f2be62}.sample-deck-card.sample-bleed{border-left-color:#e35f72}
 .sample-deck-title{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .sample-deck-title strong{overflow:hidden;color:#fff0d4;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .sample-deck-title span{flex:0 0 auto;color:#aeb9b2;font-size:8px}
-.sample-deck-desc{min-height:29px;margin:5px 0;color:#aebbb8;font-size:9px;line-height:1.5}
-.sample-deck-pages{min-height:34px;color:#ddd8c7;font-size:8px;line-height:1.6}
-.sample-quick-play{width:100%;margin-top:8px;padding:8px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff0a;color:#ffe2a2;font-size:9px;font-weight:900;cursor:pointer}
-.sample-quick-play:hover{border-color:#ffd27a88;background:#ffd27a19;color:#fff0c5}
+.sample-deck-desc{display:block;min-height:29px;margin:5px 0;color:#aebbb8;font-size:9px;line-height:1.5}
+.sample-deck-pages{display:block;min-height:34px;color:#ddd8c7;font-size:8px;line-height:1.6}
+.sample-quick-play{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff0a;color:#ffe2a2;font-size:10px;font-weight:900;text-align:center}
+.sample-deck-card:hover .sample-quick-play{border-color:#ffd27a88;background:#ffd27a19;color:#fff0c5}
 .saved-section .sample-heading{margin-top:3px}
-@media(max-width:600px){.sample-decks{grid-template-columns:1fr}.sample-deck-card{padding:9px}.sample-deck-pages{min-height:0}.sample-heading span{font-size:8px}.saved-section .sample-heading{margin-top:2px}}
+@media(max-width:600px){.deck-select:not(.builder-overlay){display:block;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px;touch-action:pan-y;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}.deck-select:not(.builder-overlay) .picker{width:100%;max-height:none;min-height:calc(100vh - 16px);min-height:calc(100dvh - 16px);margin:0 auto;overflow:visible;padding:14px}.sample-decks{grid-template-columns:1fr}.sample-deck-card{padding:10px;touch-action:manipulation}.sample-quick-play{min-height:44px;padding:12px}.sample-deck-pages{min-height:0}.sample-heading span{font-size:8px}.saved-section .sample-heading{margin-top:2px}}
 
 .library-role{display:block;color:#ffd98c;font-size:8px;line-height:1.4}
 .library-select:disabled{opacity:.57;cursor:not-allowed}
@@ -217,7 +218,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 .chosen-card .copy-controls .copy-remove{border-color:#ff87735c;color:#ffb4a7}
 .chosen-card .copy-controls .copy-add{border-color:#e8c46c5c;color:#ffe2a2}
 .chosen-card .copy-controls button:disabled{opacity:.35;cursor:not-allowed}
-.sample-deck-balance{margin:5px 0;color:#ffe0a0;font-size:8px;font-weight:800}
+.sample-deck-balance{display:block;margin:5px 0;color:#ffe0a0;font-size:8px;font-weight:800}
 @media(max-width:720px){.builder-balance{max-height:68px;overflow:auto}}
 </style></head><body><main class="app"><header class="top"><div><div class="brand">BREAK<span>LINE</span></div><div class="sub">灼熱の一騎打ち — CLASH DICE CARD BATTLE</div></div><div class="top-right"><div class="round" id="round">ROUND 01</div><button class="reset" id="reset">デッキ変更 ↻</button></div></header>
 <section class="score"><div class="fighter"><div class="avatar">🛡️</div><div><div class="name">YOU <span style="color:var(--blue)">— DUELIST</span></div><div class="hpbar"><div class="hpfill" id="pbar"></div></div><div class="hptext"><span id="php">75</span> / 75 HP <span class="cost-readout">🔋 コスト <b id="pcost">4</b>/<span id="costMax">6</span></span></div></div></div><div class="vs">VS</div><div class="fighter enemy"><div><div class="name">RIVAL <span style="color:var(--red)">— IRON WRAITH</span></div><div class="hpbar"><div class="hpfill" id="ebar"></div></div><div class="hptext"><span id="ehp">75</span> / 75 HP <span class="cost-readout">🔋 コスト <b id="ecost">4</b>/<span id="ecostMax">6</span></span></div></div><div class="avatar">👹</div></div></section>
@@ -381,12 +382,11 @@ function sampleDeckFor(deckId){
 function renderSampleDecks(){
  const host=document.getElementById('sampleDeckOptions');if(!host)return;host.innerHTML='';
  for(const themeId of ['burn','breath','rupture','bleed']){
-  const deck=sampleDeckFor('sample-'+themeId),tile=document.createElement('article');tile.className='sample-deck-card sample-'+themeId;
+  const deck=sampleDeckFor('sample-'+themeId),tile=document.createElement('button');tile.type='button';tile.className='sample-deck-card sample-'+themeId;tile.setAttribute('aria-label',deck.name+'。タップしてこのサンプルデッキで対戦開始');tile.onclick=()=>startGame(deck.id);
   const grouped=new Map();for(const card of deck.cards)grouped.set(card.id,(grouped.get(card.id)||0)+1);
   const pages=[...grouped].map(([id,count])=>{const card=cardById.get(id);return card.name+(count>1?' ×'+count:'')}).join(' · ');
   const resources=deck.cards.filter(card=>pageEffects(card).some(effect=>effect.type==='draw'||effect.type==='cost')).length,heavy=deck.cards.filter(card=>card.cost>=4).length;
-  tile.innerHTML='<div class="sample-deck-title"><strong>'+deck.icon+' '+deck.name+'</strong><span>9枚 · 同名3枚まで</span></div><p class="sample-deck-desc">'+deck.desc+'</p><div class="sample-deck-balance">補給 '+resources+'枚　／　高コスト '+heavy+'枚</div><div class="sample-deck-pages">'+pages+'</div>';
-  const play=document.createElement('button');play.type='button';play.className='sample-quick-play';play.textContent='このデッキですぐ対戦 ↗';play.onclick=()=>startGame(deck.id);tile.appendChild(play);host.appendChild(tile)
+  tile.innerHTML='<span class="sample-deck-title"><strong>'+deck.icon+' '+deck.name+'</strong><span>9枚 · 同名3枚まで</span></span><span class="sample-deck-desc">'+deck.desc+'</span><span class="sample-deck-balance">補給 '+resources+'枚　／　高コスト '+heavy+'枚</span><span class="sample-deck-pages">'+pages+'</span><span class="sample-quick-play">このデッキですぐ対戦 ↗</span>';host.appendChild(tile)
  }
 }
 function showDeckSelect(preselect=null){
