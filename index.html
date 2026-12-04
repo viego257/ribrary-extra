@@ -1,4 +1,679 @@
-cd "/home/workdir/artifacts/ribrary extra"
-git add index.html
-git commit -m "Restore full game with approach-attack animation"
-git push origin main
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0e0e"><title>BREAKLINE — 灼熱の一騎打ち</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+:root{color-scheme:dark;--paper:#f3f6fa;--muted:#9aa9b7;--red:#ff6a5e;--blue:#67d5ff;--gold:#ffd27a;--line:#ffffff18;--panel:#17232d;--panel-deep:#111820}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--paper);font-family:'Noto Sans JP',sans-serif;background:radial-gradient(ellipse at 14% 0%,#20374a 0,#111b27 34%,#0b111a 82%)}
+button{font:inherit;color:inherit}
+.app{max-width:1220px;margin:auto;padding:18px 26px 36px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 16px;border-bottom:1px solid #a6c1d11c}
+.brand{font:900 28px 'Barlow Condensed',sans-serif;letter-spacing:3.5px}.brand span{color:var(--red)}
+.sub{font-size:10px;color:#9eb0bd;letter-spacing:2px;margin-top:2px}
+.top-right{display:flex;align-items:center;gap:12px}
+.round{padding:8px 12px;border:1px solid #ffd27a44;border-radius:999px;background:#ffd27a0b;color:var(--gold);font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:2px}
+.reset{border:1px solid #ffffff32;border-radius:8px;background:transparent;padding:9px 13px;color:#d5dee6;font-size:10px;cursor:pointer}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:18px 0 14px}
+.fighter{display:flex;align-items:center;gap:11px;padding:12px 15px;border:1px solid #ffffff12;border-radius:12px;background:linear-gradient(135deg,#182632,#111b24);box-shadow:0 8px 28px #0003}
+.fighter.enemy{justify-content:flex-end;text-align:right;background:linear-gradient(135deg,#351e24,#1d171d)}
+.avatar{display:grid;place-items:center;width:48px;height:48px;border:1px solid #67d5ff45;border-radius:10px;background:#243b49;font-size:22px}
+.enemy .avatar{border-color:#ff6a5e55;background:#4a2729}
+.name{font-size:12px;font-weight:900;letter-spacing:1px}
+.hpbar{width:clamp(120px,20vw,250px);height:9px;margin-top:6px;overflow:hidden;border-radius:999px;background:#ffffff17}
+.hpfill{height:100%;border-radius:inherit;background:var(--blue);transition:width .4s}.enemy .hpfill{background:var(--red)}
+.hptext{margin-top:4px;color:#dce5eb;font:700 14px 'Barlow Condensed',sans-serif}.cost-readout{margin-left:5px;color:var(--gold);font-size:11px;white-space:nowrap}.cost-readout b{font-size:14px}
+.vs{color:var(--gold);font:italic 900 18px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.panel{padding:16px 18px;border:1px solid #ffffff19;border-radius:16px;background:linear-gradient(145deg,var(--panel),var(--panel-deep) 72%);box-shadow:0 16px 48px #0005}
+.panelhead{display:block}
+.panelhead>.label{color:#ffc7be;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.4px}
+.label span{color:#ff8878}
+.intent{display:block;width:100%;min-width:0;margin-top:9px;padding:12px 14px;border:1px solid #ff5946;border-left:5px solid #ff5946;border-radius:11px;background:linear-gradient(110deg,#50231f,#30191c);text-align:left;box-shadow:0 7px 24px #0003}
+.intent-name{color:#fff1eb;font-size:16px;font-weight:900}.intent-cost{float:right;color:#ffd27a;font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:.3px}
+.intent-dice{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin-top:9px}
+.arena{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;gap:12px;min-height:142px;margin-top:13px;padding:13px 18px;border:1px solid #ffffff12;border-radius:12px;background:linear-gradient(90deg,#67d5ff0d,#ffffff02 48%,#ff6a5e10)}
+.fighter-card{text-align:center}.fighter-card.enemy{text-align:center}
+.portrait{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 5px;border:1px solid #67d5ff70;border-radius:14px;background:linear-gradient(145deg,#24495d,#141e27);font-size:29px}
+.fighter-card.enemy .portrait{border-color:#ff6a5e70;background:linear-gradient(145deg,#66312e,#241b21)}
+.f-label{color:var(--muted);font-size:9px;letter-spacing:1px}
+.collision{color:var(--gold);font:italic 900 24px 'Barlow Condensed',sans-serif;text-align:center}
+.log{min-height:31px;padding:6px 4px 2px;color:#ffe0a3;font-size:12px;line-height:1.55;text-align:center}
+.rolllog{min-height:22px;color:#b7c7d1;font:600 11px 'Barlow Condensed',sans-serif;line-height:1.6;text-align:center}
+.roll-outcomes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 5px}
+.roll-outcome{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #ffffff26;border-radius:999px;background:#10171c;color:#e6e8e4;font:900 10px 'Barlow Condensed',sans-serif;letter-spacing:.3px;animation:dieResultIn .34s cubic-bezier(.2,.75,.3,1.25) both}
+.roll-outcome.outcome-win{border-color:#74dfab99;background:#123a2c;color:#baffd8}.roll-outcome.outcome-loss{border-color:#ff766e99;background:#4a2024;color:#ffc1b9}.roll-outcome.outcome-draw{border-color:#ffd27a99;background:#43351c;color:#ffe2a2}.roll-outcome.outcome-attack{border-color:#ff9b6399;background:#482a1d;color:#ffd0ab}.roll-outcome.outcome-guard{border-color:#67d5ff88;background:#18313e;color:#bdeaff}
+.roll-details{color:#b7c7d1;font:600 9px 'Noto Sans JP',sans-serif;line-height:1.5}
+@keyframes dieResultIn{0%{opacity:0;transform:translateY(7px) scale(.82)}70%{opacity:1;transform:translateY(-1px) scale(1.05)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes impactHit{0%{transform:translateX(0) scale(1);filter:brightness(1)}28%{transform:translateX(-5px) scale(1.12);filter:brightness(2.1)}58%{transform:translateX(4px) scale(.96);filter:brightness(1.45)}100%{transform:translateX(0) scale(1);filter:brightness(1)}}
+.portrait.impact-hit{animation:impactHit .38s ease-out}.fighter-card.enemy .portrait.impact-hit{box-shadow:0 0 25px #ff5d4d99}.fighter-card:not(.enemy) .portrait.impact-hit{box-shadow:0 0 25px #67d5ff99}.portrait.impact-critical{animation-duration:.52s;filter:drop-shadow(0 0 12px #ffd27a)}
+@media(prefers-reduced-motion:reduce){.roll-outcome,.portrait.impact-hit{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.statuses{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.statusbox{min-height:42px;padding:10px 12px;border:1px solid #ffffff15;border-radius:10px;background:#ffffff08}
+.statushead{margin-bottom:5px;color:var(--muted);font:700 10px 'Barlow Condensed',sans-serif;letter-spacing:1.2px}
+.statusline{display:flex;flex-wrap:wrap;gap:5px}
+.statuschip{padding:5px 8px;border:1px solid #ffffff22;border-radius:999px;background:#101820;color:#e5dfd3;font-size:10px}
+.statuschip.burn{border-color:#ff694d88;color:#ffb49b}.statuschip.bleed{border-color:#d8546088;color:#ffabb1}.statuschip.rupture{border-color:#e7b04e88;color:#ffe0a0}.statuschip.breath{border-color:#6fbd9188;color:#b3f2c8}
+.empty{color:#87959e;font-size:9px}
+.handhead{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:19px 1px 9px}
+.handtitle{color:#d3e0e8;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.counts{color:#aab9c4;font-size:11px}.counts strong{color:var(--gold)}
+.hand{display:grid;grid-template-columns:repeat(var(--hand-count,1),minmax(0,1fr));gap:7px;overflow:visible;padding:0 0 2px;isolation:isolate}
+.hand-slot{appearance:none;position:relative;z-index:1;display:block;min-width:0;width:100%;min-height:83px;padding:8px 9px;border:1px solid #ffffff1c;border-top:3px solid #668092;border-radius:10px;background:linear-gradient(155deg,#23323d,#17222a);color:#eaf1f4;text-align:left;cursor:pointer;box-shadow:0 6px 14px #0002;transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+.hand-slot:hover,.hand-slot:focus-visible{z-index:60;transform:translateY(-2px);border-color:#a6c6d8}
+.hand-slot.unaffordable{border-top-color:#d55e60}.hand-slot.expanded{z-index:55}
+.hand-slot.selected{z-index:50;border-color:var(--gold);background:linear-gradient(155deg,#4a3b23,#24282a);box-shadow:0 8px 18px #ffd27a20}
+.card-closed{display:flex;min-height:62px;flex-direction:column;justify-content:space-between;gap:4px}
+.slot-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.card-strength{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border:1px solid #ffd27a55;border-radius:50%;background:#ffd27a16;color:#ffe09c;font:900 13px 'Barlow Condensed',sans-serif}
+.slot-index{color:#9fb4c1;font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:.8px}
+.slot-name{display:block;overflow:hidden;color:#f2eee2;font-size:10px;font-weight:800;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.slot-dice{display:block;overflow:hidden;font-size:11px;letter-spacing:1px;white-space:nowrap}
+.slot-hint{color:#8597a2;font-size:8px}
+.card-expanded{position:absolute;bottom:calc(100% + 9px);z-index:90;display:block;width:min(370px,calc(100vw - 24px));max-height:min(70vh,540px);overflow:auto;padding:13px;border:1px solid #ffd27a66;border-left:4px solid var(--gold);border-radius:13px;background:linear-gradient(145deg,#202d35,#10171e);box-shadow:0 18px 50px #000b;opacity:0;visibility:hidden;pointer-events:auto;transform:translateY(7px);transition:opacity .14s ease,transform .14s ease,visibility .14s}
+.hand-slot.expand-left .card-expanded{left:0}
+.hand-slot.expand-center .card-expanded{left:50%;transform:translate(-50%,7px)}
+.hand-slot.expand-right .card-expanded{right:0}
+.hand-slot:hover .card-expanded,.hand-slot:focus .card-expanded,.hand-slot.selected .card-expanded,.hand-slot.expanded .card-expanded{opacity:1;visibility:visible;transform:translateY(0)}
+.hand-slot.expand-center:hover .card-expanded,.hand-slot.expand-center:focus .card-expanded,.hand-slot.expand-center.selected .card-expanded,.hand-slot.expand-center.expanded .card-expanded{transform:translate(-50%,0)}
+.expanded-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.expanded-title{display:flex;align-items:center;gap:8px;min-width:0}
+.expanded-title>div{display:flex;min-width:0;flex-direction:column}
+.expanded-title strong{overflow:hidden;color:#fff1d3;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.expanded-kicker{color:#aebdc5;font:700 9px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.expanded-close-hint{flex:0 0 auto;color:#8da0aa;font-size:9px}
+.expanded-description{margin:8px 0;color:#bdc9ce;font-size:10px;line-height:1.55}
+.expanded-section{margin-top:8px}
+.expanded-section h3{margin:0 0 4px;color:#ffd27a;font-size:10px;letter-spacing:.5px}
+.expanded-dice{display:grid;grid-template-columns:1fr;gap:5px}
+.expanded-die{min-width:0;padding:7px 8px;border:1px solid #ffffff13;border-radius:8px;background:#0d151c}
+.expanded-die-head{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.expanded-die-number{flex:0 0 auto;color:#bbcbd4;font:800 10px 'Barlow Condensed',sans-serif}
+.die{display:inline-flex;min-width:0;flex-direction:column;gap:3px;padding:5px 7px;border:1px solid #ffffff25;border-radius:7px;background:#111a21;color:#eee;font:800 10px 'Barlow Condensed',sans-serif;text-align:center}
+.die.slash{border-color:#fd796d88;color:#ffc0b8}.die.blunt{border-color:#f5cb7088;color:#ffe7b2}.die.pierce{border-color:#b397fc88;color:#d8c9ff}.die.defense{border-color:#67ceff88;color:#bdeaff}.die.evade{border-color:#76dbbc88;color:#c2ffe9}
+.die-main{white-space:nowrap}.die .ico{margin-right:2px;font-size:13px;vertical-align:-1px}
+.die-effects{display:block;color:#ffe09c;font:700 8px 'Noto Sans JP',sans-serif;line-height:1.3;text-align:left;white-space:normal}
+.expanded-foot{margin-top:9px;padding-top:7px;border-top:1px solid #ffffff12;color:#8797a0;font-size:8px;text-align:right}.actions{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;margin-top:11px}
+.actions .play,.actions .pass{width:100%;height:46px;margin:0;border-radius:9px}
+.play{border:0;background:linear-gradient(100deg,#ffd27a,#f1b853);color:#191a18;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 7px 18px #ffd27a1d}
+.play:disabled{opacity:.38;cursor:not-allowed}
+.pass{padding:10px;border:1px solid #ffffff24;background:#1d2a32;color:#e4dfd4;font-weight:800;cursor:pointer}
+.pass:hover:not(:disabled){border-color:var(--red);color:#ffb9ad}.pass:disabled{opacity:.4;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.legend span{padding:6px 9px;border:1px solid #ffffff17;border-radius:999px;background:#ffffff08;color:#c8c4b8;font-size:10px}
+.legend i{margin-right:3px;font-size:12px;font-style:normal}
+.rules{margin-top:13px;border:1px solid #ffffff15;border-radius:11px;background:#ffffff05;color:#c1cbd0;font-size:9px;line-height:1.7}
+.rules>summary{padding:10px 12px;color:#d4dee4;font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+.rules>summary::-webkit-details-marker{display:none}.rules>summary:after{float:right;color:var(--gold);content:'＋'}.rules[open]>summary:after{content:'−'}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 10px 10px}
+.rule-card{padding:9px 10px;border:1px solid #ffffff10;border-radius:8px;background:#0e161d}
+.rule-card h3{margin:0 0 4px;color:var(--gold);font-size:10px}.rule-card p{margin:0;color:#aebbc2;font-size:9px;line-height:1.6}
+.footer{display:flex;justify-content:space-between;margin-top:18px;color:#82919a;font:600 9px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.overlay{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:#070909dc;backdrop-filter:blur(6px)}
+.overlay.show{display:grid}.modal{padding:32px 46px;border:1px solid var(--gold);background:#151816;text-align:center}.modal h1{margin:2px;font:900 43px 'Barlow Condensed',sans-serif}.modal p{color:var(--muted);font-size:12px}.modal button{margin-top:12px;padding:10px 24px;border:0;border-radius:7px;background:var(--gold);color:#17140f;font-weight:900;cursor:pointer}
+.deck-select{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:#08111bee;backdrop-filter:blur(8px)}
+.picker{width:min(900px,100%);max-height:94vh;overflow:auto;padding:24px;border:1px solid #f5cb7077;border-radius:16px;background:linear-gradient(140deg,#1c201c,#101311);box-shadow:0 25px 100px #000}
+.picker h1{margin:0;font:900 34px 'Barlow Condensed',sans-serif;letter-spacing:2px}.picker>p{margin:5px 0 16px;color:#a9ada5;font-size:11px}
+.deck-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.deck-choice{padding:13px;border:1px solid #ffffff25;border-radius:10px;background:#171c19;text-align:left;cursor:pointer;transition:.18s}
+.deck-choice:hover,.deck-choice.selected{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 0 22px #f5cb7018}
+.deck-choice h2{margin:0 0 5px;font-size:14px}.deck-choice p{min-height:32px;margin:0 0 9px;color:#a9ada5;font-size:11px;line-height:1.5}
+.deck-choice .accent{margin-right:6px;font-size:20px}.deck-sample{color:#ded8c8;font-size:9px;line-height:1.75}
+.begin{width:100%;margin-top:13px;padding:12px;border:0;border-radius:8px;background:var(--gold);color:#19160f;font-weight:900;cursor:pointer}.begin:disabled{opacity:.4;cursor:not-allowed}
+.match-label{padding:10px 0 0;color:#c9c1ae;font-size:11px;text-align:center}.match-label b{color:var(--gold)}
+button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:850px){.app{padding:15px 15px 28px}.score{gap:8px}.fighter{padding:10px}.hand{gap:4px}.hand-slot{min-height:76px;padding:7px 5px}.slot-name,.slot-hint{display:none}.slot-dice{font-size:10px;letter-spacing:0}.slot-index{font-size:12px}.card-expanded{width:min(350px,calc(100vw - 20px))}}
+@media(max-width:600px){.app{padding:10px 9px 24px}.top{padding-bottom:11px}.brand{font-size:24px}.sub{max-width:200px;font-size:8px;letter-spacing:1px}.top-right{gap:6px}.reset{padding:7px 8px;font-size:9px}.round{padding:6px 8px;font-size:11px}.score{gap:4px;padding:12px 0 10px}.fighter{gap:6px;padding:8px 6px;border-radius:9px}.avatar{width:31px;height:31px;font-size:16px}.name{font-size:9px;letter-spacing:0}.hpbar{width:clamp(60px,20vw,95px);height:7px}.hptext{font-size:11px}.vs{font-size:13px}.panel{padding:11px 9px;border-radius:12px}.panelhead>.label{font-size:12px}.intent{padding:10px}.intent-name{font-size:14px}.intent-dice{gap:4px}.intent-dice .die{min-width:0;padding:5px 6px;font-size:10px}.arena{grid-template-columns:1fr 82px 1fr;gap:3px;min-height:113px;padding:9px 4px}.portrait{width:44px;height:45px;font-size:22px}.collision{font-size:16px}.f-label{font-size:8px}.statuses{gap:6px;margin-top:8px}.statusbox{padding:7px 6px}.statushead{font-size:8px}.statuschip{padding:3px 5px;font-size:8px}.handhead{flex-direction:row;align-items:center;gap:5px;margin-top:14px}.handtitle{font-size:10px}.counts{font-size:9px}.hand{gap:3px}.hand-slot{min-height:60px;padding:5px 3px;border-radius:7px}.card-closed{min-height:48px;align-items:center;gap:3px}.slot-top{width:100%;flex-direction:column;gap:2px}.card-strength{flex-basis:18px;width:18px;height:18px;font-size:11px}.slot-index{font-size:9px}.slot-dice{font-size:8px;line-height:1;letter-spacing:-1px}.slot-name,.slot-hint{display:none}.card-expanded{width:min(340px,calc(100vw - 18px));max-height:68vh;padding:10px;border-radius:10px}.expanded-title{gap:6px}.expanded-title .card-strength{flex-basis:25px;width:25px;height:25px}.expanded-title strong{font-size:13px}.expanded-kicker,.expanded-close-hint{font-size:8px}.expanded-description{font-size:9px}.expanded-die{padding:6px}.effect-line{align-items:flex-start;gap:4px;padding:5px;font-size:9px}.timing-tag{font-size:8px}.actions{grid-template-columns:minmax(0,1fr) 112px;gap:6px}.actions .play,.actions .pass{height:42px;font-size:10px}.legend{gap:4px}.legend span{padding:4px 6px;font-size:8px}.rules-grid{grid-template-columns:1fr}.rule-card p{font-size:9px}.footer{font-size:8px}.picker{padding:16px}.picker h1{font-size:27px}.deck-options{grid-template-columns:1fr}.deck-choice p{min-height:0}}
+@media(max-width:360px){.app{padding-inline:6px}.hand{gap:2px}.hand-slot{min-height:54px;padding:4px 2px}.card-strength{flex-basis:16px;width:16px;height:16px;font-size:10px}.slot-index{font-size:8px}.slot-dice{font-size:7px}.counts{font-size:8px}.intent-dice .die{font-size:9px}.actions{grid-template-columns:minmax(0,1fr) 102px}}@media(max-width:600px){.cost-readout{display:block;margin:2px 0 0;font-size:8px}.cost-readout b{font-size:10px}.intent-cost{display:block;float:none;margin-top:3px;font-size:9px}}
+.new-deck-button{width:100%;margin:2px 0 13px;padding:11px;border:1px solid #e8c46c66;border-radius:9px;background:#ffd27a12;color:#ffe2a2;font-weight:900;cursor:pointer}
+.new-deck-button:hover{border-color:var(--gold);background:#ffd27a20}
+.saved-deck-row{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:8px;align-items:stretch}
+.saved-deck-row .deck-choice{width:100%}.deck-edit{border:1px solid #ffffff24;border-radius:9px;background:#202a2c;color:#ded8c8;font-weight:800;cursor:pointer}.deck-edit:hover{border-color:var(--gold);color:var(--gold)}
+.empty-decks{grid-column:1/-1;padding:22px;border:1px dashed #ffffff2b;border-radius:10px;color:#c0c7c3;font-size:12px;text-align:center;line-height:1.6}
+.builder-overlay{z-index:20;padding:14px}
+.builder-shell{display:flex;width:min(1280px,100%);max-height:96vh;flex-direction:column;overflow:hidden;padding:18px;border:1px solid #f5cb7077;border-radius:16px;background:linear-gradient(145deg,#1b262b,#10171c 75%);box-shadow:0 25px 100px #000}
+.builder-header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:12px;border-bottom:1px solid #ffffff16}
+.builder-header h1{margin:1px 0 4px;font:900 27px 'Barlow Condensed',sans-serif;letter-spacing:2px}
+.builder-header p{margin:0;color:#a9b7ba;font-size:10px}
+.builder-header .builder-kicker{color:var(--gold);font:700 9px 'Barlow Condensed',sans-serif;letter-spacing:1.4px}
+.builder-name-label{display:grid;min-width:220px;gap:5px;color:#c5d0d2;font-size:10px;font-weight:800}
+.builder-name-label input,.builder-search input{width:100%;padding:9px 10px;border:1px solid #ffffff26;border-radius:8px;background:#0d151a;color:#fff;font:inherit}
+.builder-name-label input:focus,.builder-search input:focus{outline:2px solid #ffd27a77}
+.builder-toolbar{display:flex;align-items:center;gap:10px;padding:10px 0}
+.builder-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.filter-tab{padding:6px 9px;border:1px solid #ffffff20;border-radius:999px;background:#172128;color:#c8d0d2;font-size:9px;font-weight:800;cursor:pointer}
+.filter-tab.active,.filter-tab:hover{border-color:#ffd27a88;background:#ffd27a17;color:#ffe2a2}
+.builder-search{display:flex;align-items:center;gap:7px;min-width:190px;margin-left:auto;color:#aab8bb;font-size:9px;font-weight:800}
+.builder-search input{padding:7px 8px;font-size:10px}
+.builder-result{min-width:40px;color:#b8c7c9;font:700 10px 'Barlow Condensed',sans-serif;text-align:right}
+.builder-filter-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 10px}
+.builder-filter-row label{display:grid;gap:4px;color:#aab8bb;font-size:8px;font-weight:800}
+.builder-filter-row select{width:100%;min-width:0;padding:7px 8px;border:1px solid #ffffff24;border-radius:7px;background:#0d151a;color:#e6e7df;font:inherit;font-size:9px}
+.builder-filter-row select:focus{outline:2px solid #ffd27a77}
+.builder-layout{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) 285px;gap:11px}
+.collection-panel,.chosen-panel{min-height:0;border:1px solid #ffffff16;border-radius:11px;background:#0c1419}
+.collection-heading,.chosen-heading{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:10px 11px;border-bottom:1px solid #ffffff12;color:#e5e7df}
+.collection-heading strong,.chosen-heading strong{font-size:11px}
+.collection-heading span{color:#8e9ca2;font-size:8px}
+.builder-collection{display:grid;max-height:56vh;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:7px;overflow:auto;padding:8px}
+.library-card{position:relative;min-width:0;padding:8px;border:1px solid #ffffff19;border-left:3px solid #748994;border-radius:9px;background:linear-gradient(145deg,#1a2830,#131c22);transition:border-color .12s,background .12s}
+.library-card.chosen{border-color:#e0c07799;border-left-color:var(--gold);background:linear-gradient(145deg,#3c3322,#1a2022)}
+.library-card:hover,.library-card.expanded{z-index:2;border-color:#ffd27a77}
+.library-select{display:grid;width:100%;gap:4px;padding:0;border:0;background:transparent;color:#f4f0e3;text-align:left;cursor:pointer}
+.library-card-top{display:flex;justify-content:space-between;align-items:center}
+.library-card .card-strength{width:22px;height:22px}
+.library-cost{color:#ffdc8b;font:800 9px 'Barlow Condensed',sans-serif}
+.library-select>strong{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.library-theme{color:#9caeb3;font-size:8px}
+.library-dice{display:block;overflow:hidden;color:#e3c98d;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.library-hint{color:#84949a;font-size:8px}
+.library-detail-toggle{margin-top:6px;padding:4px 7px;border:1px solid #ffffff1c;border-radius:6px;background:#ffffff07;color:#bdc8c7;font-size:8px;cursor:pointer}
+.library-detail-toggle:hover{border-color:#ffd27a77;color:#ffe2a2}
+.library-expanded{display:none;margin-top:7px}
+.library-card:hover .library-expanded,.library-card.expanded .library-expanded{display:block}
+.library-expanded .card-expanded{position:static;bottom:auto;left:auto;right:auto;display:block;width:auto;max-height:none;overflow:visible;padding:9px;border:1px solid #ffffff19;border-left:2px solid var(--gold);border-radius:8px;background:#10181d;box-shadow:none;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:none}
+.library-expanded .expanded-head{align-items:flex-start}
+.library-expanded .expanded-title{gap:5px}
+.library-expanded .expanded-title .card-strength{flex-basis:20px;width:20px;height:20px;font-size:11px}
+.library-expanded .expanded-title strong{font-size:10px}
+.library-expanded .expanded-kicker,.library-expanded .expanded-close-hint,.library-expanded .expanded-description,.library-expanded .expanded-section h3,.library-expanded .expanded-die,.library-expanded .effect-line,.library-expanded .expanded-foot{font-size:8px}
+.library-expanded .expanded-description{line-height:1.45}
+.chosen-panel{display:flex;flex-direction:column;padding-bottom:9px}
+.chosen-heading b{color:var(--gold);font:900 15px 'Barlow Condensed',sans-serif}
+.builder-chosen{display:grid;max-height:42vh;gap:5px;overflow:auto;padding:8px}
+.chosen-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;padding:7px;border:1px solid #ffffff13;border-radius:7px;background:#131d22;color:#e5e1d6;font-size:9px}
+.chosen-card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chosen-card button{padding:4px 6px;border:1px solid #ff87735c;border-radius:5px;background:#692e2b33;color:#ffb4a7;font-size:8px;cursor:pointer}
+.builder-notice{min-height:34px;margin:4px 9px;color:#aab7b8;font-size:9px;line-height:1.5}
+.save-deck-button,.cancel-deck-button{margin:0 9px 6px;padding:9px;border-radius:7px;font-size:10px;font-weight:900;cursor:pointer}
+.save-deck-button{border:0;background:var(--gold);color:#19160f}
+.save-deck-button:disabled{opacity:.35;cursor:not-allowed}
+.cancel-deck-button{border:1px solid #ffffff24;background:transparent;color:#c9d1d0}
+@media(max-width:980px){.builder-shell{padding:13px}.builder-layout{grid-template-columns:minmax(0,1fr) 245px}.builder-collection{grid-template-columns:repeat(2,minmax(0,1fr))}.builder-tabs{max-width:52%}}
+@media(max-width:720px){.builder-overlay{padding:7px}.builder-shell{max-height:98vh;padding:11px}.builder-header{align-items:flex-start;flex-direction:column;gap:9px}.builder-header h1{font-size:22px}.builder-name-label{width:100%;min-width:0}.builder-toolbar{align-items:stretch;flex-wrap:wrap;gap:7px}.builder-tabs{max-width:100%;order:1}.builder-search{flex:1;min-width:180px;margin-left:0;order:2}.builder-result{align-self:center;margin-left:auto;order:3}.builder-filter-row{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:7px}.builder-layout{grid-template-columns:1fr;overflow:auto}.collection-panel{order:2}.chosen-panel{order:1}.builder-chosen{max-height:120px;grid-template-columns:repeat(3,minmax(0,1fr))}.builder-collection{max-height:43vh;grid-template-columns:repeat(2,minmax(0,1fr))}.collection-heading span{font-size:7px}}
+@media(max-width:440px){.builder-collection{grid-template-columns:1fr}.builder-chosen{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-tab{padding:5px 7px;font-size:8px}.builder-toolbar{padding:7px 0}.library-card{padding:7px}.collection-heading,.chosen-heading{padding:8px}.saved-deck-row{grid-template-columns:minmax(0,1fr) 56px}.deck-edit{font-size:9px}.builder-filter-row{gap:5px}.builder-filter-row select{padding:6px;font-size:8px}}
+
+.sample-section{margin:13px 0 17px;padding-bottom:13px;border-bottom:1px solid #ffffff1a}
+.sample-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#e6e3d9;font-size:11px}
+.sample-heading span{color:#9eaaa7;font-size:9px}
+.sample-decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sample-deck-card{appearance:none;display:block;width:100%;min-width:0;padding:11px;border:1px solid #ffffff20;border-left:4px solid #8c9896;border-radius:10px;background:linear-gradient(145deg,#1b2525,#131918);color:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sample-deck-card:active{transform:scale(.99);border-color:#ffd27a88}
+.sample-deck-card.sample-burn{border-left-color:#ff765e}.sample-deck-card.sample-breath{border-left-color:#70d1a3}.sample-deck-card.sample-rupture{border-left-color:#f2be62}.sample-deck-card.sample-bleed{border-left-color:#e35f72}
+.sample-deck-title{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sample-deck-title strong{overflow:hidden;color:#fff0d4;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.sample-deck-title span{flex:0 0 auto;color:#aeb9b2;font-size:8px}
+.sample-deck-desc{display:block;min-height:29px;margin:5px 0;color:#aebbb8;font-size:9px;line-height:1.5}
+.sample-deck-pages{display:block;min-height:34px;color:#ddd8c7;font-size:8px;line-height:1.6}
+.sample-quick-play{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff0a;color:#ffe2a2;font-size:10px;font-weight:900;text-align:center}
+.sample-deck-card:hover .sample-quick-play{border-color:#ffd27a88;background:#ffd27a19;color:#fff0c5}
+.saved-section .sample-heading{margin-top:3px}
+@media(max-width:600px){.deck-select:not(.builder-overlay){display:block;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px;touch-action:pan-y;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}.deck-select:not(.builder-overlay) .picker{width:100%;max-height:none;min-height:calc(100vh - 16px);min-height:calc(100dvh - 16px);margin:0 auto;overflow:visible;padding:14px}.sample-decks{grid-template-columns:1fr}.sample-deck-card{padding:10px;touch-action:manipulation}.sample-quick-play{min-height:44px;padding:12px}.sample-deck-pages{min-height:0}.sample-heading span{font-size:8px}.saved-section .sample-heading{margin-top:2px}}
+
+.library-role{display:block;color:#ffd98c;font-size:8px;line-height:1.4}
+.library-select:disabled{opacity:.57;cursor:not-allowed}
+.builder-balance{display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-bottom:1px solid #ffffff12}
+.builder-balance span{padding:4px 6px;border:1px solid #ffffff12;border-radius:999px;background:#ffffff06;color:#aebcbd;font-size:8px;white-space:nowrap}
+.builder-balance b{color:#ffe0a0;font:900 10px 'Barlow Condensed',sans-serif}
+.copy-controls{display:flex;align-items:center;gap:4px}
+.copy-controls b{min-width:22px;color:#f2d797;font:800 9px 'Barlow Condensed',sans-serif;text-align:center}
+.chosen-card .copy-controls button{width:23px;height:22px;padding:0;border:1px solid #ffffff22;border-radius:5px;background:#1a272d;color:#ded8c8;font-size:12px;font-weight:900;cursor:pointer}
+.chosen-card .copy-controls .copy-remove{border-color:#ff87735c;color:#ffb4a7}
+.chosen-card .copy-controls .copy-add{border-color:#e8c46c5c;color:#ffe2a2}
+.chosen-card .copy-controls button:disabled{opacity:.35;cursor:not-allowed}
+.sample-deck-balance{display:block;margin:5px 0;color:#ffe0a0;font-size:8px;font-weight:800}
+@media(max-width:720px){.builder-balance{max-height:68px;overflow:auto}}
+
+/* Smartphone-only duel layout. Desktop markup and flow stay unchanged. */
+.battle-layout{display:contents}
+@media(max-width:600px){.battle-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"panelhead" "match" "handhead" "hand" "actions" "legend" "arena" "roll" "log" "statuses" "rules";gap:7px;padding:11px 9px;border:1px solid #ffffff19;border-radius:12px;background:linear-gradient(145deg,var(--panel),var(--panel-deep) 72%);box-shadow:0 16px 48px #0005}.battle-layout>.panel,.battle-layout>.hand-section{display:contents}.panelhead{grid-area:panelhead}.match-label{grid-area:match;padding:0;text-align:center}.handhead{grid-area:handhead;min-height:0;margin:0 1px}.hand{grid-area:hand;gap:3px}.actions{grid-area:actions;margin:0}.legend{grid-area:legend;margin:0;gap:4px}.arena{grid-area:arena;grid-template-columns:1fr 82px 1fr;gap:3px;min-height:108px;margin:0;padding:8px 4px}.rolllog{grid-area:roll;min-height:18px}.log{grid-area:log;min-height:25px}.statuses{grid-area:statuses;gap:6px;margin:0}.rules{grid-area:rules;margin:0}.panelhead>.label{font-size:12px}.intent{margin-top:6px;padding:10px}.intent-name{font-size:14px}.intent-dice{gap:4px}.intent-dice .die{min-width:0;padding:5px 6px;font-size:10px}}
+@media(max-width:360px){.battle-layout{padding:9px 7px}.arena{grid-template-columns:1fr 68px 1fr;min-height:100px}.hand{gap:2px}}
+
+/* Die-by-die clashes: reveal, strike, then hit. */
+.arena{position:relative}
+.impact-layer{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;isolation:isolate}
+.attack-fx{--fx:#ff6a5e;--fx-bright:#fff0a0;position:absolute;top:50%;left:18%;width:64%;height:4px;border-radius:999px;opacity:0;transform-origin:left center;animation:attackSweepPlayer .42s cubic-bezier(.2,.72,.25,1) both}
+.attack-fx.from-enemy{transform-origin:right center;animation-name:attackSweepEnemy}
+.attack-fx.type-slash{--fx:#ff554e;--fx-bright:#fff1ba}
+.attack-fx.type-blunt{--fx:#ffc24f;--fx-bright:#fff8d9;height:9px}
+.attack-fx.type-pierce{--fx:#a88aff;--fx-bright:#f2eaff;height:3px}
+.attack-fx.type-counter{--fx:#67d5ff;--fx-bright:#e6fbff;height:5px}
+.attack-fx::before,.attack-fx::after{position:absolute;inset:0;border-radius:999px;content:''}
+.attack-fx::before{background:linear-gradient(90deg,transparent,var(--fx) 18%,var(--fx-bright) 66%,#fff 84%,transparent);box-shadow:0 0 13px var(--fx),0 0 27px var(--fx);clip-path:polygon(0 42%,72% 0,100% 50%,72% 100%,0 58%)}
+.attack-fx::after{inset:-8px 0;background:linear-gradient(90deg,transparent,var(--fx) 55%,transparent);filter:blur(7px);opacity:.62}
+.attack-glyph{position:absolute;top:50%;right:-17px;z-index:2;color:var(--fx-bright);font-size:23px;line-height:1;text-shadow:0 0 8px var(--fx),0 0 18px var(--fx);transform:translateY(-50%)}
+.attack-fx.from-enemy .attack-glyph{right:auto;left:-17px}
+.attack-fx.critical .attack-glyph{font-size:30px;color:#fff6bc}
+@keyframes attackSweepPlayer{0%{opacity:0;transform:translateX(-8%) scaleX(.08)}14%{opacity:1}72%{opacity:1;transform:translateX(0) scaleX(1)}100%{opacity:0;transform:translateX(7%) scaleX(1.04)}}
+@keyframes attackSweepEnemy{0%{opacity:0;transform:translateX(8%) scaleX(.08)}14%{opacity:1}72%{opacity:1;transform:translateX(0) scaleX(1)}100%{opacity:0;transform:translateX(-7%) scaleX(1.04)}}
+.attack-impact,.guard-impact{position:absolute;top:50%;z-index:3;display:grid;place-items:center;width:72px;height:72px;border:2px solid #fff;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.18);pointer-events:none}
+.attack-impact{--fx:#ff6a5e;--fx-bright:#fff0a0;animation:impactBurst .42s cubic-bezier(.12,.7,.2,1) both}
+.attack-impact.target-player{left:20%}
+.attack-impact.target-enemy{left:80%}
+.attack-impact.type-slash{--fx:#ff554e;--fx-bright:#fff1ba}.attack-impact.type-blunt{--fx:#ffc24f;--fx-bright:#fff8d9}.attack-impact.type-pierce{--fx:#a88aff;--fx-bright:#f2eaff}.attack-impact.type-counter{--fx:#67d5ff;--fx-bright:#e6fbff}
+.attack-fx.critical,.attack-impact.critical{--fx:#ffd27a;--fx-bright:#fff8d9}
+.attack-impact.critical{width:88px;height:88px;border-width:3px;box-shadow:0 0 28px var(--fx),inset 0 0 24px var(--fx)}
+.attack-impact::before{position:absolute;inset:-13px;border:2px solid var(--fx);border-radius:50%;box-shadow:0 0 18px var(--fx);content:'';animation:impactRing .42s ease-out both}
+.attack-impact::after{color:var(--fx-bright);font-size:39px;font-weight:900;text-shadow:0 0 13px var(--fx),0 0 24px var(--fx);content:'✹'}
+.attack-impact.critical::after{font-size:50px;content:'✦'}
+@keyframes impactBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.18)}28%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}62%{opacity:.92;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
+@keyframes impactRing{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(1.6)}}
+.guard-impact{width:56px;height:56px;border-color:#85e2ff;color:#c9f3ff;background:radial-gradient(circle,#68d9ff66,transparent 72%);box-shadow:0 0 20px #67d5ff88;font-size:26px;animation:guardRipple .42s ease-out both}
+.guard-impact.target-player{left:20%}.guard-impact.target-enemy{left:80%}.guard-impact.type-evade{border-color:#78e8bb;color:#c9ffe8;background:radial-gradient(circle,#78e8bb66,transparent 72%);box-shadow:0 0 20px #78e8bb88}
+@keyframes guardRipple{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-18deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.42) rotate(12deg)}}
+.clash-flash{position:absolute;top:50%;left:50%;z-index:4;display:grid;place-items:center;width:60px;height:60px;color:#fff5ba;font-size:37px;text-shadow:0 0 8px #ffd27a,0 0 22px #ff6a5e;opacity:0;pointer-events:none;animation:clashFlash .34s cubic-bezier(.15,.7,.2,1) both}
+.clash-flash.outcome-win{color:#eafff2;text-shadow:0 0 10px #72e2a5,0 0 24px #37c97b}.clash-flash.outcome-loss{color:#fff0ed;text-shadow:0 0 10px #ff766e,0 0 24px #ff554e}.clash-flash.outcome-draw{color:#fff8cf;text-shadow:0 0 10px #ffd27a,0 0 24px #ffd27a}
+@keyframes clashFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-25deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(8deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(26deg)}}
+.roll-outcome{position:relative;overflow:hidden;animation-duration:.42s;animation-name:dieReveal}
+.roll-outcome.outcome-win{box-shadow:0 0 15px #5bd99055}.roll-outcome.outcome-loss{box-shadow:0 0 15px #ff625755;animation-name:dieDefeat}.roll-outcome.outcome-draw{box-shadow:0 0 15px #ffd27a55}
+@keyframes dieReveal{0%{opacity:0;transform:translateY(10px) scale(.65) rotate(-5deg);filter:brightness(2)}60%{opacity:1;transform:translateY(-2px) scale(1.12) rotate(1deg);filter:brightness(1.6)}100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes dieDefeat{0%{opacity:0;transform:translateX(12px) scale(.72);filter:brightness(1.8)}45%{opacity:1;transform:translateX(-4px) scale(1.08)}75%{transform:translateX(3px) scale(.98)}100%{opacity:1;transform:translateX(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.roll-outcome,.attack-fx,.attack-impact,.guard-impact,.clash-flash,.attack-impact::before{animation-duration:.01ms!important;animation-delay:0ms!important}.portrait.impact-hit{animation-duration:.01ms!important}}
+
+/* Hand-drawn duelist sprites */
+.arena::before{position:absolute;right:7%;bottom:22px;left:7%;height:1px;background:linear-gradient(90deg,transparent,#67d5ff66 25%,#ffd27a88 50%,#ff6a5e66 75%,transparent);box-shadow:0 0 12px #ffd27a44;content:''}
+.fighter-card,.collision{position:relative;z-index:1}
+.portrait.character-sprite,.fighter-card.enemy .portrait.character-sprite{position:relative;display:grid;place-items:end center;width:96px;height:126px;margin:0 auto 3px;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:initial;filter:none}
+.portrait.character-sprite::before{position:absolute;right:12%;bottom:0;left:12%;height:13px;border:1px solid #67d5ff66;border-radius:50%;background:radial-gradient(ellipse,#67d5ff33,transparent 70%);box-shadow:0 0 16px #67d5ff33;content:''}
+.fighter-card.enemy .portrait.character-sprite::before{border-color:#ff6a5e77;background:radial-gradient(ellipse,#ff6a5e44,transparent 70%);box-shadow:0 0 16px #ff6a5e33}
+.character-sprite svg{position:relative;z-index:1;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:duelistIdle 1.8s ease-in-out infinite}
+.player-sprite svg{filter:drop-shadow(0 0 8px #67d5ff55)}.enemy-sprite svg{filter:drop-shadow(0 0 9px #ff594e66)}
+@keyframes duelistIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(.6deg)}}
+.portrait.character-sprite.impact-hit{box-shadow:none;filter:drop-shadow(0 0 18px #67d5ff)}.fighter-card.enemy .portrait.character-sprite.impact-hit{filter:drop-shadow(0 0 20px #ff554e)}
+.player-sprite.impact-hit svg{animation:duelistLungeRight .36s cubic-bezier(.2,.8,.2,1)}.enemy-sprite.impact-hit svg{animation:duelistLungeLeft .36s cubic-bezier(.2,.8,.2,1)}
+@keyframes duelistLungeRight{0%{transform:translateX(0) scale(1)}38%{transform:translateX(13px) scale(1.035)}68%{transform:translateX(9px) scale(1.015)}100%{transform:translateX(0) scale(1)}}
+@keyframes duelistLungeLeft{0%{transform:translateX(0) scale(1)}38%{transform:translateX(-13px) scale(1.035)}68%{transform:translateX(-9px) scale(1.015)}100%{transform:translateX(0) scale(1)}}
+.portrait.character-sprite.impact-critical{filter:drop-shadow(0 0 16px #ffd27a)}
+@media(max-width:600px){.portrait.character-sprite,.fighter-card.enemy .portrait.character-sprite{width:62px;height:88px;margin-bottom:2px}.arena::before{bottom:19px}}
+@media(max-width:360px){.portrait.character-sprite,.fighter-card.enemy .portrait.character-sprite{width:54px;height:78px}}
+@media(prefers-reduced-motion:reduce){.character-sprite svg{animation:none}.player-sprite.impact-hit svg,.enemy-sprite.impact-hit svg{animation:none}}
+
+.fighter-card:not(.enemy) .portrait.character-sprite.impact-hit{box-shadow:none;filter:drop-shadow(0 0 18px #67d5ff)}
+.fighter-card.enemy .portrait.character-sprite.impact-hit{box-shadow:none;filter:drop-shadow(0 0 20px #ff554e)}
+.player-sprite.attack-lunge svg{animation:duelistLungeRight .34s cubic-bezier(.2,.8,.2,1)}.enemy-sprite.attack-lunge svg{animation:duelistLungeLeft .34s cubic-bezier(.2,.8,.2,1)}
+.player-sprite.impact-hit svg{animation:duelistRecoilLeft .36s cubic-bezier(.2,.8,.2,1)}.enemy-sprite.impact-hit svg{animation:duelistRecoilRight .36s cubic-bezier(.2,.8,.2,1)}
+@keyframes duelistRecoilLeft{0%{transform:translateX(0) rotate(0)}34%{transform:translateX(-8px) rotate(-3deg)}68%{transform:translateX(-4px) rotate(-1deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes duelistRecoilRight{0%{transform:translateX(0) rotate(0)}34%{transform:translateX(8px) rotate(3deg)}68%{transform:translateX(4px) rotate(1deg)}100%{transform:translateX(0) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.player-sprite.attack-lunge svg,.enemy-sprite.attack-lunge svg,.player-sprite.impact-hit svg,.enemy-sprite.impact-hit svg{animation:none}}
+
+/* More alive duel stance and weapon choreography */
+.player-sprite svg{animation:duelistIdlePlayer 2.25s ease-in-out infinite}.enemy-sprite svg{animation:duelistIdleEnemy 2.6s ease-in-out infinite}
+@keyframes duelistIdlePlayer{0%,100%{transform:translate(0,0) rotate(-.3deg)}36%{transform:translate(1px,-2px) rotate(.7deg)}70%{transform:translate(0,1px) rotate(-.6deg)}}
+@keyframes duelistIdleEnemy{0%,100%{transform:translate(0,0) rotate(.4deg)}42%{transform:translate(-1px,-3px) rotate(-.8deg)}76%{transform:translate(0,1px) rotate(.5deg)}}
+.sprite-weapon{transform-box:view-box}.player-weapon{transform-origin:75px 69px;animation:playerGuardSway 2.05s ease-in-out infinite}.enemy-weapon{transform-origin:44px 68px;animation:enemyGuardSway 2.35s ease-in-out infinite}
+@keyframes playerGuardSway{0%,100%{transform:rotate(-1deg)}48%{transform:rotate(4deg) translateY(-1px)}72%{transform:rotate(1deg)}}
+@keyframes enemyGuardSway{0%,100%{transform:rotate(2deg)}43%{transform:rotate(-4deg) translateY(-1px)}76%{transform:rotate(-1deg)}}
+.player-cape,.enemy-cape{transform-box:fill-box;transform-origin:50% 12%}.player-cape{animation:capeSway 2.1s ease-in-out infinite}.enemy-cape{animation:capeSway 2.7s ease-in-out infinite reverse}
+@keyframes capeSway{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg)}}
+.player-sprite.attack-lunge .player-weapon{animation:playerBladeSwing .34s cubic-bezier(.2,.75,.22,1)}.enemy-sprite.attack-lunge .enemy-weapon{animation:enemyBladeSwing .34s cubic-bezier(.2,.75,.22,1)}
+@keyframes playerBladeSwing{0%{transform:rotate(0)}42%{transform:rotate(-17deg) scale(1.04)}72%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+@keyframes enemyBladeSwing{0%{transform:rotate(0)}42%{transform:rotate(17deg) scale(1.04)}72%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+.player-sprite.impact-hit .player-weapon{animation:weaponRecoil .36s ease-out}.enemy-sprite.impact-hit .enemy-weapon{animation:weaponRecoil .36s ease-out}
+@keyframes weaponRecoil{0%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){.player-sprite svg,.enemy-sprite svg,.sprite-weapon,.player-cape,.enemy-cape{animation:none!important}.player-sprite.attack-lunge .player-weapon,.enemy-sprite.attack-lunge .enemy-weapon,.player-sprite.impact-hit .player-weapon,.enemy-sprite.impact-hit .enemy-weapon{animation:none!important}}
+</style></head><body><main class="app"><header class="top"><div><div class="brand">BREAK<span>LINE</span></div><div class="sub">灼熱の一騎打ち — CLASH DICE CARD BATTLE</div></div><div class="top-right"><div class="round" id="round">ROUND 01</div><button class="reset" id="reset">デッキ変更 ↻</button></div></header>
+<section class="score"><div class="fighter"><div class="avatar">🛡️</div><div><div class="name">YOU <span style="color:var(--blue)">— DUELIST</span></div><div class="hpbar"><div class="hpfill" id="pbar"></div></div><div class="hptext"><span id="php">75</span> / 75 HP <span class="cost-readout">🔋 コスト <b id="pcost">4</b>/<span id="costMax">6</span></span></div></div></div><div class="vs">VS</div><div class="fighter enemy"><div><div class="name">RIVAL <span style="color:var(--red)">— IRON WRAITH</span></div><div class="hpbar"><div class="hpfill" id="ebar"></div></div><div class="hptext"><span id="ehp">75</span> / 75 HP <span class="cost-readout">🔋 コスト <b id="ecost">4</b>/<span id="ecostMax">6</span></span></div></div><div class="avatar">👹</div></div></section>
+<div class="battle-layout"><section class="panel"><div class="panelhead"><div class="label">相手の次の一手 <span style="color:#ff8878">/ NEXT ENEMY MOVE</span></div><div class="intent" id="intent"></div></div><div class="match-label" id="deckMatch"></div><div class="arena"><div class="fighter-card"><div class="portrait character-sprite player-sprite" id="playerPortrait" role="img" aria-label="青い外套の剣士"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><defs><linearGradient id="duelistCape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#57d8f3"/><stop offset="1" stop-color="#15465b"/></linearGradient><linearGradient id="duelistSteel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f1dc"/><stop offset=".48" stop-color="#86b9ca"/><stop offset="1" stop-color="#315565"/></linearGradient><linearGradient id="duelistBlade" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#74e7ff"/><stop offset=".55" stop-color="#efffff"/><stop offset="1" stop-color="#62a6c3"/></linearGradient></defs><ellipse cx="56" cy="132" rx="35" ry="6" fill="#0008"/><path class="player-cape" d="M43 47Q25 51 21 76L12 121Q36 125 48 110L58 72Z fill="#12394c" stroke="#72dff0" stroke-width="2"/><path d="M42 52L61 49L75 78L70 112L44 117L36 82Z" fill="url(#duelistCape)" stroke="#a9f4ff" stroke-width="2"/><path d="M45 103L58 105L54 127L43 129L39 125ZM61 103L72 101L76 123L70 130L59 126Z" fill="#233a48" stroke="#9dbbc5" stroke-width="2"/><path d="M39 125L55 125L58 132L35 132ZM62 124L77 123L82 131L59 132Z" fill="#101c27"/><path d="M42 51L62 47L76 62L70 91L43 91L34 70Z" fill="#264656" stroke="#c6edf1" stroke-width="2.5"/><path d="M48 52L60 59L70 52L75 65L61 74L43 64Z" fill="url(#duelistSteel)" stroke="#e9fbf7" stroke-width="1.5"/><path d="M48 64L60 74L54 91L42 83Z" fill="#2e778c" stroke="#a4e9f1" stroke-width="1.5"/><path d="M68 62L79 67L77 81L68 84L62 73Z" fill="#d6e7df" stroke="#fff" stroke-width="1.5"/><path d="M47 23Q51 12 64 17L71 27L68 43L58 51L46 43L42 32Z" fill="#f0c9a2" stroke="#273746" stroke-width="2"/><path d="M40 32Q40 14 57 11Q72 12 75 29L65 25L59 30L49 25L44 38Z" fill="#243f50" stroke="#73d4e5" stroke-width="2"/><path d="M58 34L68 31L67 38L59 40Z" fill="#172b37"/><circle cx="65" cy="29" r="1.8" fill="#f7fbdf"/><path d="M68 45L76 54L70 63L62 53Z" fill="#c4d8d1" stroke="#243b4b" stroke-width="2"/><g class="sprite-weapon player-weapon"><path d="M73 69L85 58M69 62L83 75" stroke="#efcf8f" stroke-width="4.5" stroke-linecap="round"/><path d="M79 64L105 17L91 72L83 78Z" fill="url(#duelistBlade)" stroke="#e8ffff" stroke-width="2"/><path d="M101 25L91 61" stroke="#fff" stroke-width="2" opacity=".85"/></g><path d="M39 75L30 88" stroke="#a9e7ed" stroke-width="3" stroke-linecap="round"/><path d="M44 91L70 91" stroke="#e8c985" stroke-width="3"/><circle cx="55" cy="83" r="3" fill="#ffe3a0"/></svg></div><div class="f-label">あなたのページ</div></div><div class="collision">⚔ CLASH ⚔</div><div class="fighter-card enemy"><div class="portrait character-sprite enemy-sprite" id="enemyPortrait" role="img" aria-label="赤い装甲の亡霊騎士"><svg viewBox="0 0 120 140" aria-hidden="true" focusable="false"><defs><linearGradient id="wraithArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d3574c"/><stop offset=".48" stop-color="#702b35"/><stop offset="1" stop-color="#281d2c"/></linearGradient><linearGradient id="wraithBlade" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#ff9880"/><stop offset=".55" stop-color="#e8d7bd"/><stop offset="1" stop-color="#7c8792"/></linearGradient></defs><ellipse cx="63" cy="132" rx="36" ry="6" fill="#0009"/><path class="enemy-cape" d="M74 44Q94 47 99 74L108 119Q88 126 72 110L60 73Z fill="#351d2b" stroke="#e36a5d" stroke-width="2"/><path d="M77 50L58 47L44 78L49 112L76 117L84 82Z" fill="url(#wraithArmor)" stroke="#ff9a7f" stroke-width="2"/><path d="M76 103L63 105L66 127L78 130L83 124ZM57 103L46 101L42 123L48 130L60 126Z" fill="#31212e" stroke="#a65a5c" stroke-width="2"/><path d="M64 125L49 124L44 131L67 132ZM47 124L32 123L28 131L51 132Z" fill="#171923"/><path d="M78 51L58 47L43 62L49 91L77 91L87 69Z" fill="#3b2431" stroke="#f3b29b" stroke-width="2.5"/><path d="M71 51L59 59L49 52L44 65L58 74L77 64Z" fill="#a84447" stroke="#ffd0af" stroke-width="1.5"/><path d="M72 64L59 74L65 91L78 83Z" fill="#6f303d" stroke="#ee9480" stroke-width="1.5"/><path d="M51 61L41 67L43 82L52 85L58 73Z" fill="#252735" stroke="#f2c4a6" stroke-width="1.5"/><path d="M76 22Q72 11 59 16L52 27L55 43L65 51L77 43L81 32Z" fill="#b98270" stroke="#211f2a" stroke-width="2"/><path d="M83 34Q84 13 67 10Q52 12 49 29L59 25L66 30L76 25L80 39Z" fill="#281e2a" stroke="#e36a5d" stroke-width="2"/><path d="M58 17L47 4L52 27L62 23ZM75 17L85 3L81 29L70 24Z" fill="#401f2b" stroke="#f47b65" stroke-width="2"/><path d="M58 34L49 31L50 38L58 40Z" fill="#fff0c0"/><circle cx="53" cy="29" r="1.8" fill="#ffebba"/><path d="M74 45L66 54L72 64L81 54Z" fill="#471e2a" stroke="#e58a72" stroke-width="2"/><g class="sprite-weapon enemy-weapon"><path d="M50 69L38 58M54 62L40 75" stroke="#c77b65" stroke-width="4.5" stroke-linecap="round"/><path d="M42 64L15 17L29 72L38 78Z" fill="url(#wraithBlade)" stroke="#fff0d7" stroke-width="2"/><path d="M19 25L30 61" stroke="#fff" stroke-width="2" opacity=".8"/></g><path d="M81 76L91 89" stroke="#efaa8a" stroke-width="3" stroke-linecap="round"/><path d="M77 91L49 91" stroke="#d9a36f" stroke-width="3"/><circle cx="64" cy="83" r="3" fill="#ffbf6f"/></svg></div><div class="f-label">相手の攻撃</div></div><div class="impact-layer" id="impactLayer" aria-hidden="true"></div></div><div class="rolllog" id="rolllog">ダイスはカードを選んだあとに振られる。</div><div class="log" id="log">相手の攻撃予告を見て、ページを選ぼう。</div><div class="statuses"><div class="statusbox"><div class="statushead">YOU / BUFF & DEBUFF</div><div class="statusline" id="pstatus"></div></div><div class="statusbox"><div class="statushead">RIVAL / BUFF & DEBUFF</div><div class="statusline" id="estatus"></div></div></div></section>
+<section class="hand-section"><div class="handhead"><div class="handtitle">YOUR HAND <span style="color:#74808d">/ 9 PAGES · NO SCROLL NEEDED</span></div><div class="counts">手札 <strong id="handCount">0</strong>/<span id="handMax">9</span>　｜　山札 <strong id="draw">5</strong>　｜　9枚デッキ</div></div><div class="hand" id="hand" role="list" aria-label="手札のカード"></div><div class="actions"><button class="play" id="play" disabled>ページを使う　↗</button><button class="pass" id="pass" disabled>何もしない</button></div><div class="legend"><span><i>⚔️</i>斬撃</span><span><i>🔨</i>打撃</span><span><i>🗡️</i>貫通</span><span><i>🛡️</i>防御</span><span><i>💨</i>回避</span></div><details class="rules"><summary>対戦ルールと状態効果</summary><div class="rules-grid"><section class="rule-card"><h3>ダイスのぶつかり合い</h3><p>同じ番号のダイス同士で勝負。攻撃同士は高い出目が的中し、同値なら相打ち。防御は勝てば無効化、負けても出目分を軽減。回避は勝つと無傷で反撃します。</p></section><section class="rule-card"><h3>コストと強さ</h3><p>開始時はコスト4、各ターン開始時に1回復（上限6）。カード左端の強さがそのままコストです。足りないページは選択できませんが、ホバーまたはクリックで詳細を確認できます。ドローとコスト回復は0〜1コストのページに集めています。</p></section><section class="rule-card"><h3>火傷</h3><p>ターン終了時、火傷の威力分の固定ダメージを受けます。その後、火傷の回数が1減ります。</p></section><section class="rule-card"><h3>出血</h3><p>自分の攻撃スキルダイスを判定する時、出血の威力分の固定ダメージを受けます。ダイス判定後、出血の回数が1減ります。</p></section><section class="rule-card"><h3>破裂</h3><p>攻撃スキルを受けた時、破裂の威力分の固定ダメージを受けます。被ダメージ後、破裂の回数が1減ります。</p></section><section class="rule-card"><h3>呼吸</h3><p>攻撃ダイスの的中時、威力×5%でクリティカル。ダメージが20%増え、発動後に回数−1。発動しなかった時はターン終了時に回数−1。</p></section><section class="rule-card"><h3>効果の重なり方</h3><p>効果は威力／回数で表示します。同じ効果が重なると威力と回数の両方が加算されます。カードまたはダイスごとに対象と発動タイミングを設定できます。</p></section><section class="rule-card"><h3>効果の発動タイミング</h3><p>使用時／マッチ勝利時／マッチ敗北時／的中時／マッチ開始時／ターン開始時／攻撃終了後／クリティカル的中時／ターン終了時。出血処理用の攻撃判定時にも対応。</p></section><section class="rule-card"><h3>手札とカード循環</h3><p>開始時4枚、2ターン目以降は毎ターン1枚引き、上限9枚。手札にあるカードだけを表示します。使用したカードは山札に戻してシャッフル。「何もしない」も選べます。</p></section></div></details></section></div><footer class="footer"><span>BREAKLINE // 9 PAGE DECK</span><span>出目を読み、火をつなげ。</span></footer></main><div class="overlay" id="overlay"><div class="modal"><div id="resultIcon" style="font-size:40px">🏆</div><h1 id="resultTitle">VICTORY</h1><p id="resultText"></p><button onclick="startGame()">もう一度戦う</button></div></div>
+<div class="deck-select" id="deckSelect"><div class="picker"><h1>CHOOSE YOUR DECK</h1><p>サンプルデッキなら1クリックで対戦開始。自分で組んだデッキも保存して使えます。</p><section class="sample-section"><div class="sample-heading"><strong>テーマ別サンプルデッキ</strong><span>各9枚 · 保存不要ですぐ対戦</span></div><div class="sample-decks" id="sampleDeckOptions"></div></section><section class="saved-section"><div class="sample-heading"><strong>保存した自作デッキ</strong><span>このブラウザーに保存</span></div><button class="new-deck-button" id="newDeck">＋ 新しいデッキを作る</button><div class="deck-options" id="deckOptions"></div><button class="begin" id="beginBattle" disabled>保存済みデッキを選んで対戦開始</button></section></div></div><div class="deck-select builder-overlay" id="deckBuilder" style="display:none"><section class="builder-shell" aria-labelledby="builderTitle"><header class="builder-header"><div><p class="builder-kicker">CUSTOM DECK WORKSHOP · 100 PAGE LIBRARY</p><h1 id="builderTitle">BUILD YOUR DECK</h1><p>カードを9枚選んで名前をつけると、このブラウザーに保存されます。</p></div><label class="builder-name-label">デッキ名<input id="builderName" maxlength="24" placeholder="例：紅蓮の連鎖"></label></header><div class="builder-toolbar"><nav class="builder-tabs" id="builderTabs" aria-label="カードのテーマ"></nav><label class="builder-search">カード検索 <input id="builderSearch" placeholder="名前・説明で検索"></label><span class="builder-result" id="builderResultCount">100枚</span></div><div class="builder-filter-row" aria-label="カードの条件検索"><label>役割<select id="builderRoleFilter"><option value="all">すべての役割</option><option>補給</option><option>条件連携</option><option>呼吸準備</option><option>多段決着</option><option>迎撃反撃</option><option>防御回避</option><option>連続付与</option><option>状態付与</option><option>決め手</option><option>連撃</option><option>マッチ</option></select></label><label>ダイス<select id="builderDieFilter"><option value="all">すべての属性</option><option value="slash">斬撃</option><option value="blunt">打撃</option><option value="pierce">貫通</option><option value="defense">防御</option><option value="evade">回避</option></select></label><label>効果・タイミング<select id="builderEffectFilter"><option value="all">すべての効果</option><option value="resource">ドロー・コスト回復</option><option value="burn">火傷</option><option value="bleed">出血</option><option value="rupture">破裂</option><option value="breath">呼吸</option><option value="onUse">使用時</option><option value="onMatchWin">マッチ勝利時</option><option value="onMatchLoss">マッチ敗北時</option><option value="onHit">的中時</option><option value="onMatchStart">マッチ開始時</option><option value="onTurnStart">ターン開始時</option><option value="afterAttack">攻撃終了後</option><option value="onCriticalHit">クリティカル的中時</option><option value="onTurnEnd">ターン終了時</option><option value="onAttackCheck">攻撃判定時</option></select></label><label>並び順<select id="builderSort"><option value="default">カード順</option><option value="costAsc">コストが低い順</option><option value="costDesc">コストが高い順</option></select></label></div><div class="builder-layout"><section class="collection-panel"><div class="collection-heading"><strong>カード一覧</strong><span>カード詳細を開いて効果を確認できます</span></div><div class="builder-collection" id="builderCollection"></div></section><aside class="chosen-panel"><div class="chosen-heading"><strong>選択中</strong><b id="builderCount">0/9</b></div><div class="builder-balance" id="builderBalance"></div><div class="builder-chosen" id="builderChosen"></div><p class="builder-notice" id="builderNotice">カードを9枚選んでください。</p><button class="save-deck-button" id="saveDeck" disabled>デッキを保存</button><button class="cancel-deck-button" id="cancelDeckEdit">戻る</button></aside></div></section></div>
+<script>
+const EFFECT_TIMINGS=['onUse','onMatchWin','onMatchLoss','onHit','onMatchStart','onTurnStart','afterAttack','onCriticalHit','onTurnEnd','onAttackCheck'];
+const timingLabels={onUse:'使用時',onMatchWin:'マッチ勝利時',onMatchLoss:'マッチ敗北時',onHit:'的中時',onMatchStart:'マッチ開始時',onTurnStart:'ターン開始時',afterAttack:'攻撃終了後',onCriticalHit:'クリティカル的中時',onTurnEnd:'ターン終了時',onAttackCheck:'攻撃判定時'};
+const timingShortLabels={onUse:'使用',onMatchWin:'勝利',onMatchLoss:'敗北',onHit:'的中',onMatchStart:'開始',onTurnStart:'ターン開始',afterAttack:'攻撃後',onCriticalHit:'会心的中',onTurnEnd:'ターン終了',onAttackCheck:'攻撃判定'};
+function cloneTimingEffects(effects={}){return Object.fromEntries(Object.entries(effects||{}).map(([timing,list])=>[timing,(Array.isArray(list)?list:[list]).map(effect=>({...effect}))]))}
+const D=(type,min,max,effect=null,timedEffects={})=>{const effects=cloneTimingEffects(timedEffects);if(effect?.status)(effects.onHit||=[]).push({...effect});return{type,min,max,effect,effects}};
+
+const page=(name,dice,text,self=null,timedEffects={})=>{const effects=cloneTimingEffects(timedEffects);if(self)(effects.onUse||=[]).push({...self,target:self.target||'self'});return{name,dice,text,self,effects}};
+const deckDefs=[
+{id:'burn',name:'火傷・焔の連鎖',icon:'🔥',desc:'火傷の威力と回数を重ね、ターン終了時の固定ダメージで焼き切る。',cards:[
+page('熾火断ち',[D('evade',5,8,{counter:1}),D('slash',6,9,{status:'burn',power:1,count:2,threshold:4,bonusCount:1})],'回避から斬撃。火傷回数4以上なら追加で回数+1。'),
+page('炉心の鐘',[D('blunt',3,5,{status:'burn',power:1,count:1})],'低コストの打撃。使用時にコストを1回復し、的中で火傷 威力1/回数1。'),
+page('灰燼の長槍',[D('pierce',4,8,{status:'burn',power:1,count:1}),D('slash',7,10)],'1ダイス目の的中で火傷を付与。2ダイス目は追加効果なし。'),
+page('煙幕守り',[D('defense',1,3),D('blunt',2,4,{status:'burn',power:1,count:1})],'小さく受けて火種を残す。使用時に1枚ドロー。'),
+page('野火の歩法',[D('evade',7,9,{counter:2}),D('slash',5,8,{status:'burn',power:2,count:1})],'回避反撃から高威力の火傷を狙う。'),
+page('灼熱彗星',[D('blunt',5,10,{status:'burn',power:2,count:1,threshold:4,bonusCount:1})],'火傷 威力2。火傷回数4以上なら回数+1。'),
+page('焦炎の双刃',[D('slash',4,7,{status:'burn',power:1,count:1}),D('slash',8,10,{status:'burn',power:1,count:1})],'低出目から高出目へつなぐ二連斬。'),
+page('窯輪の穿ち',[D('blunt',6,8,{status:'burn',power:1,count:2}),D('pierce',6,9,{status:'burn',power:1,count:1})],'打撃で火を起こし、貫通で追撃。'),
+page('最後の火種',[D('evade',4,9,{counter:1}),D('slash',5,9,{status:'burn',power:1,count:2}),D('blunt',7,10,{status:'burn',power:1,count:1})],'回避から斬撃・打撃の三段攻め。')
+]},
+{id:'bleed',name:'出血・裂傷連舞',icon:'🩸',desc:'攻撃ダイスを連続で当て、判定ごとの出血ダメージを重ねる。',cards:[
+page('静脈縫い',[D('pierce',7,9,{status:'bleed',power:1,count:3}),D('pierce',3,6,{status:'bleed',power:1,count:1})],'貫通二連。出血 威力1を長く残す。'),
+page('動脈弧斬',[D('slash',5,7,{status:'bleed',power:2,count:1}),D('evade',6,9,{counter:1})],'威力2の出血を刻み、回避で返す。'),
+page('開路の一閃',[D('slash',2,3,{status:'bleed',power:1,count:2})],'小さな裂傷。使用時に1枚ドロー。出血 威力1/回数2。'),
+page('血針の返し',[D('pierce',5,8,{status:'bleed',power:1,count:2}),D('slash',4,6,{status:'bleed',power:1,count:1})],'貫通のあと、低速の斬撃で出血を追加。'),
+page('赤壁の返刃',[D('defense',1,2),D('slash',3,4,{status:'bleed',power:1,count:1})],'防御から小さく返す。使用時にコストを1回復。'),
+page('失血鎚',[D('blunt',6,10,{status:'bleed',power:1,count:3}),D('slash',2,7,{status:'bleed',power:1,count:1})],'打撃で出血を長く残し、斬撃で追う。'),
+page('紅雨乱舞',[D('slash',3,5,{status:'bleed',power:1,count:1}),D('slash',7,9,{status:'bleed',power:1,count:2}),D('pierce',9,11,{status:'bleed',power:2,count:1})],'三連撃。最後の貫通は出血 威力2。'),
+page('追血の歩み',[D('evade',5,7,{counter:1}),D('blunt',4,9,{status:'bleed',power:1,count:2})],'回避反撃から出血打撃へ。'),
+page('断末の糸',[D('pierce',9,12,{status:'bleed',power:2,count:2}),D('defense',4,6)],'高出目の貫通で重い出血を与える。')
+]},
+{id:'rupture',name:'破裂・崩壊圧',icon:'💥',desc:'攻撃を通して破裂を付与し、次に攻撃を受けた時の追加ダメージを狙う。',cards:[
+page('断層砕き',[D('blunt',1,2,{status:'rupture',power:1,count:1})],'小さな亀裂。使用時にコストを1回復し、破裂 威力1/回数1。'),
+page('亀裂標',[D('slash',6,8,{status:'rupture',power:2,count:2})],'斬撃で破裂 威力2を刻む。'),
+page('割岩の穂先',[D('pierce',4,7,{status:'rupture',power:1,count:2}),D('blunt',7,8,{status:'rupture',power:1,count:1})],'貫通で破裂を重ね、打撃で追撃。'),
+page('破線の城壁',[D('defense',5,7),D('pierce',7,10,{status:'rupture',power:1,count:2})],'防御から破裂貫通へ。'),
+page('崩落ステップ',[D('blunt',1,3,{status:'rupture',power:1,count:1}),D('evade',2,3,{counter:1})],'小さく崩して回避する。使用時に1枚ドロー。'),
+page('砕環の弧',[D('blunt',7,11,{status:'rupture',power:2,count:1}),D('slash',9,11,{status:'rupture',power:1,count:2})],'高威力の打撃から斬撃で破裂を延長。'),
+page('硝子割り',[D('pierce',6,8,{status:'rupture',power:2,count:2}),D('pierce',10,12,{status:'rupture',power:1,count:1})],'貫通二連。二打目は最大出目12。'),
+page('墓標の刃',[D('blunt',4,6,{status:'rupture',power:2,count:1}),D('slash',3,6,{status:'rupture',power:1,count:2})],'小さな打撃で破裂を起こし、斬撃で残す。'),
+page('終局穿孔',[D('pierce',3,5,{status:'rupture',power:2,count:2}),D('blunt',9,12,{status:'rupture',power:2,count:1}),D('defense',8,11)],'貫通・重打撃の三段ページ。')
+]},
+{id:'breath',name:'呼吸・息吹の連撃',icon:'🫁',desc:'ページごとに呼吸を得て、クリティカル率と多段攻撃を高める。',cards:[
+page('静息の構え',[D('slash',1,3),D('evade',1,3,{counter:1})],'低コストで呼吸を整える。使用時にコスト1回復。',{status:'breath',power:1,count:2}),
+page('脈動鎚',[D('blunt',2,3)],'小さな打撃。使用時に1枚ドローし、呼吸 威力1/回数1を得る。',{status:'breath',power:1,count:1}),
+page('吐息の槍',[D('pierce',2,6),D('slash',9,12)],'呼吸 威力3/回数1。貫通から斬撃へ。',{status:'breath',power:3,count:1}),
+page('鼓動の壁',[D('defense',9,12),D('blunt',5,7)],'呼吸 威力2/回数3。防御を崩して打つ。',{status:'breath',power:2,count:3}),
+page('風踏み',[D('evade',3,7,{counter:2}),D('pierce',8,11)],'呼吸 威力1/回数3。回避反撃から貫通。',{status:'breath',power:1,count:3}),
+page('蒼天割り',[D('slash',5,6),D('blunt',4,5),D('evade',10,12,{counter:2})],'呼吸 威力2/回数2。斬撃・打撃の後に離脱。',{status:'breath',power:2,count:2}),
+page('深呼吸斬',[D('slash',10,13)],'呼吸 威力3/回数2。最大出目13の斬撃。',{status:'breath',power:3,count:2}),
+page('酸素針',[D('pierce',1,1),D('defense',0,1)],'コスト0の補給ページ。使用時に1枚引き、コストを1回復。',{status:'breath',power:1,count:1}),
+page('満肺の一撃',[D('blunt',10,13),D('slash',2,4),D('pierce',9,10)],'呼吸 威力3/回数1。三属性を続けて放つ。',{status:'breath',power:3,count:1})
+]}
+];
+const additionalNames={burn:['火打石','灰灯の舞','炎窓','灼け跡の弧','焔の潮騒','紅蓮の螺旋','燐火の杭','炉辺の護符','熔鉄の落星','焚火の守り','薪割り斬','火走りの連環','残火の誓い','熾天の一矢','暁焼き','炎冠崩し'],bleed:['血墨','紅糸の縫合','動脈狩り','滴る刃','赤月の縁','静脈裂き','朱針の歩み','血潮返し','痛みの記録','紅雨の帳','糸切り','失血の拍子','血路の刃','滲む誓約','黒血穿ち','裂紋の一閃'],rupture:['瓦解の杭','砕骨連打','亀裂の鱗','断壁の突撃','砕け星','地割れの円舞','崩れた支柱','破砕の楔','ひび割れた盾','岩層反転','砕片の雨','崩壊の合図','割れ目走り','断層の輪','結晶崩し','終端落盤'],breath:['静心','拍動の弧','風の糸','満ちる肺','空気の刃','旋風歩','息継ぎ','風穴突き','深蒼の鼓動','無音呼吸','風読み','気脈断ち','吐息返し','翠風の盾','鼓舞の呼吸','天翔ける息']};
+const statusForTheme={burn:'burn',bleed:'bleed',rupture:'rupture',breath:'breath'},typePaths={burn:['blunt','slash','pierce','evade','defense'],bleed:['pierce','slash','blunt','evade','defense'],rupture:['blunt','pierce','slash','defense','evade'],breath:['evade','slash','pierce','blunt','defense']},themeOrder=['burn','bleed','rupture','breath'];
+const generatedSeedStart=113;
+let generatedSeed=generatedSeedStart;
+const themeStatusLabels={burn:'火傷',bleed:'出血',rupture:'破裂',breath:'呼吸'};
+function generatedDie(theme,index,dieIndex){
+ const ti=themeOrder.indexOf(theme),types=typePaths[theme];let type,min,max;
+ if(index===0&&dieIndex===0){type=types[(ti+1)%types.length];min=1;max=1}
+ else if(index===1&&dieIndex===0){type=['slash','pierce','blunt'][ti%3];min=2;max=3}
+ else{const seed=generatedSeed++;type=types[(seed+ti+dieIndex)%types.length];min=2+(seed*7%10);max=min+2+(Math.floor(seed/10)%5)}
+ const attack=['slash','blunt','pierce'].includes(type),status=statusForTheme[theme];let eff=null,timed={};
+ if(attack&&index===1)eff={status,power:1,count:1};
+ else if(attack&&index>=2)eff={status,power:1+(index%7===0?1:0)+(index%13===0?1:0),count:1+(index%5===0?1:0)};
+ if(eff&&(index+dieIndex)%6===0)timed.onMatchWin=[{status,power:1,count:1,target:theme==='breath'?'self':'opponent'}];
+ if(type==='evade')return D(type,min,max,{counter:1+(index%3)},timed);
+ return D(type,min,max,eff,timed)
+}
+function generatedPage(theme,index,name){
+ const resource=index<2,count=resource?1:1+(index%5===0?2:index%3===0?1:0),dice=[];
+ for(let j=0;j<count;j++)dice.push(generatedDie(theme,index,j));
+ let effects={};
+ if(index===0)effects.onUse=[{type:'draw',amount:1,target:'self'},{type:'cost',amount:1,target:'self'}];
+ else if(index===1)effects.onUse=[{type:index%2?'cost':'draw',amount:1,target:'self'}];
+ else if(index===3)effects.onUse=[{status:statusForTheme[theme],power:1,count:1,target:theme==='breath'?'self':'opponent'}];
+ else if(index===7)effects.onMatchWin=[{status:statusForTheme[theme],power:1,count:1,target:theme==='breath'?'self':'opponent'}];
+ else if(index===12)effects.onTurnEnd=[{status:statusForTheme[theme],power:1,count:1,target:theme==='breath'?'self':'opponent'}];
+ const label=themeStatusLabels[statusForTheme[theme]],text=resource?'使用時に手札かコストを補給し、次の主力ページにつなぐ。':label+'を軸にしたページ。ダイスの役割を見て、マッチか一方攻撃かを選ぶ。';
+ const card=page(name,dice,text,null,effects);card.generated=true;return card
+}
+for(const deck of deckDefs){for(let i=0;i<additionalNames[deck.id].length;i++)deck.cards.push(generatedPage(deck.id,i,additionalNames[deck.id][i]));deck.cards.forEach((card,index)=>card.id=deck.id+'-'+String(index+1).padStart(2,'0'))}
+for(const deck of deckDefs)deck.effects={};
+const economyPlans=[['breath','酸素針',[{type:'draw',amount:1,target:'self'},{type:'cost',amount:1,target:'self'}]],['burn','炉心の鐘',[{type:'cost',amount:1,target:'self'}]],['burn','煙幕守り',[{type:'draw',amount:1,target:'self'}]],['bleed','開路の一閃',[{type:'draw',amount:1,target:'self'}]],['bleed','赤壁の返刃',[{type:'cost',amount:1,target:'self'}]],['rupture','断層砕き',[{type:'cost',amount:1,target:'self'}]],['rupture','崩落ステップ',[{type:'draw',amount:1,target:'self'}]],['breath','静息の構え',[{type:'cost',amount:1,target:'self'}]],['breath','脈動鎚',[{type:'draw',amount:1,target:'self'}]]];
+for(const [deckId,name,effects] of economyPlans){const card=deckDefs.find(deck=>deck.id===deckId).cards.find(item=>item.name===name);(card.effects.onUse||=[]).push(...effects)}
+function pageEffects(card){return Object.values(card.effects||{}).flatMap(list=>Array.isArray(list)?list:[list])}
+function dieEffects(card){return card.dice.flatMap(die=>Object.values(die.effects||{}).flatMap(list=>Array.isArray(list)?list:[list]))}
+function cardStrength(card){
+ let score=0;
+ for(const die of card.dice){
+  const avg=(die.min+die.max)/2;
+  if(['slash','blunt','pierce'].includes(die.type))score+=avg/5;
+  else score+=avg/10+(die.effect?.counter||0)*.15;
+  for(const effect of Object.values(die.effects||{}).flatMap(list=>Array.isArray(list)?list:[list]))if(effect.status)score+=effect.power*.15+effect.count*.07;
+  if(die.effect?.threshold)score+=.2
+ }
+ for(const effect of pageEffects(card)){
+  if(effect.status)score+=effect.power*.15+effect.count*.07;
+  else if(effect.type==='draw'||effect.type==='cost')score+=effect.amount*.12
+ }
+ return Math.max(0,Math.round(score))
+}
+function balanceCardToCost(card){
+ if(card.strength>1)return;
+ for(const die of card.dice){
+  die.min=Math.min(die.min,4);die.max=Math.min(die.max,4);die.min=Math.min(die.min,die.max);
+  for(const list of Object.values(die.effects||{}))for(const effect of (Array.isArray(list)?list:[list]))if(effect.status){effect.power=Math.min(effect.power,1);effect.count=Math.min(effect.count,2)}
+ }
+ for(const list of Object.values(card.effects||{}))for(const effect of (Array.isArray(list)?list:[list]))if(effect.status){effect.power=Math.min(effect.power,1);effect.count=Math.min(effect.count,2)}
+}
+for(const deck of deckDefs)for(const card of deck.cards){card.strength=cardStrength(card);balanceCardToCost(card);card.strength=cardStrength(card);card.cost=card.strength}
+function classifyCardRole(card,theme){
+ const pe=pageEffects(card),de=dieEffects(card),attacks=card.dice.filter(die=>['slash','blunt','pierce'].includes(die.type)).length,guards=card.dice.filter(die=>['defense','evade'].includes(die.type)).length;
+ const status=pe.concat(de).some(effect=>effect.status),resource=pe.some(effect=>effect.type==='draw'||effect.type==='cost'),conditional=pe.concat(de).some(effect=>effect.threshold);
+ if(resource&&card.cost<=1)return'補給';
+ if(conditional)return'条件連携';
+ if(theme==='breath'&&pe.some(effect=>effect.status==='breath'&&effect.target==='self'))return'呼吸準備';
+ if(card.cost>=4&&attacks>=2)return'多段決着';
+ if(guards&&attacks)return'迎撃反撃';
+ if(guards)return'防御回避';
+ if(status&&attacks>=2)return'連続付与';
+ if(status)return'状態付与';
+ if(card.cost>=4)return'決め手';
+ if(attacks>=2)return'連撃';
+ return'マッチ'
+}
+function describeGeneratedRole(card,theme){
+ const keyword=themeStatusLabels[statusForTheme[theme]];
+ const copy={補給:'補給役。使用時に手札・コストを整え、強いページを使う余力を作る。',条件連携:'条件を満たすと追加効果が伸びる。状態の回数を見て切りどきを選ぶ。',呼吸準備:'呼吸を蓄え、クリティカルの機会を作る準備ページ。',多段決着:'複数の攻撃ダイスを通し、'+keyword+'の蓄積を決着へつなぐ。',迎撃反撃:'防御・回避で相手の手を受け、反撃で主導権を取り返す。',防御回避:'相手の予告に合わせて被害を抑える防御枠。',連続付与:'複数の攻撃ダイスで'+keyword+'を繰り返し付与する。',状態付与:'命中時の'+keyword+'付与で後続ページを支える。',決め手:'高コストの強い出目でマッチを取り、勝ち筋を作る。',連撃:'複数ダイスでマッチ後も攻撃を続ける。',マッチ:'相手の予告に合わせる基本のマッチ用ページ。'};
+ return copy[card.role]||card.text
+}
+for(const deck of deckDefs)for(const card of deck.cards){card.role=classifyCardRole(card,deck.id);card.roleText=describeGeneratedRole(card,deck.id);if(card.generated)card.text=card.roleText}
+const MAX_CARD_COST=Math.max(6,...deckDefs.flatMap(deck=>deck.cards.map(card=>card.cost)));const cardById=new Map(deckDefs.flatMap(deck=>deck.cards.map(card=>[card.id,card])));function validDeckCardIds(ids){if(!Array.isArray(ids)||ids.length!==9)return false;const counts=new Map();for(const id of ids){if(!cardById.has(id))return false;const count=(counts.get(id)||0)+1;if(count>3)return false;counts.set(id,count)}return true}function enemyDeckFor(theme){const deck=deckDefs.find(d=>d.id===theme)||deckDefs[0];return shuffle(deck.cards).slice(0,9).map(card=>({...card,effects:cloneTimingEffects(card.effects),dice:card.dice.map(d=>({...d,effect:d.effect?{...d.effect}:null,effects:cloneTimingEffects(d.effects)})),self:card.self?{...card.self}:null}))}
+const DECK_STORAGE_KEY='breakline.customDecks.v1';
+function loadSavedDecks(){try{if(typeof localStorage==='undefined')return[];const parsed=JSON.parse(localStorage.getItem(DECK_STORAGE_KEY)||'[]');return Array.isArray(parsed)?parsed.filter(deck=>deck&&deck.id&&deck.name&&Array.isArray(deck.cardIds)&&validDeckCardIds(deck.cardIds)):[]}catch(error){return[]}}
+let savedDecks=loadSavedDecks(),selectedDeckId=savedDecks[0]?.id||null,builderEditingId=null,builderFilter='all',builderCardIds=[],builderExpandedId=null;
+function persistSavedDecks(){try{if(typeof localStorage==='undefined')return false;localStorage.setItem(DECK_STORAGE_KEY,JSON.stringify(savedDecks));return true}catch(error){return false}}
+function cloneCard(card){return{...card,effects:cloneTimingEffects(card.effects),dice:card.dice.map(die=>({...die,effect:die.effect?{...die.effect}:null,effects:cloneTimingEffects(die.effects)})),self:card.self?{...card.self}:null}}
+function savedDeckCards(deck){return deck.cardIds.map(id=>cloneCard(cardById.get(id))).filter(Boolean)}
+const sampleCardIds={
+ burn:['burn-10','burn-10','burn-10','burn-04','burn-04','burn-02','burn-06','burn-08','burn-09'],
+ breath:['breath-10','breath-10','breath-10','breath-01','breath-01','breath-02','breath-03','breath-04','breath-09'],
+ rupture:['rupture-10','rupture-10','rupture-10','rupture-05','rupture-05','rupture-01','rupture-04','rupture-06','rupture-09'],
+ bleed:['bleed-10','bleed-10','bleed-10','bleed-03','bleed-03','bleed-05','bleed-06','bleed-07','bleed-09']
+};
+function sampleDeckFor(deckId){
+ const themeId=String(deckId||'').startsWith('sample-')?String(deckId).slice(7):String(deckId||''),source=deckDefs.find(deck=>deck.id===themeId),ids=sampleCardIds[themeId];
+ if(!source||!ids||ids.length!==9)return null;
+ const cards=ids.map(id=>cardById.has(id)?cloneCard(cardById.get(id)):null);
+ if(cards.some(card=>!card))return null;
+ return{id:'sample-'+source.id,name:source.name+'（サンプル）',icon:source.icon,desc:source.desc,cards,effects:{}}
+}
+function renderSampleDecks(){
+ const host=document.getElementById('sampleDeckOptions');if(!host)return;host.innerHTML='';
+ for(const themeId of ['burn','breath','rupture','bleed']){
+  const deck=sampleDeckFor('sample-'+themeId),tile=document.createElement('button');tile.type='button';tile.className='sample-deck-card sample-'+themeId;tile.setAttribute('aria-label',deck.name+'。タップしてこのサンプルデッキで対戦開始');tile.onclick=()=>startGame(deck.id);
+  const grouped=new Map();for(const card of deck.cards)grouped.set(card.id,(grouped.get(card.id)||0)+1);
+  const pages=[...grouped].map(([id,count])=>{const card=cardById.get(id);return card.name+(count>1?' ×'+count:'')}).join(' · ');
+  const resources=deck.cards.filter(card=>pageEffects(card).some(effect=>effect.type==='draw'||effect.type==='cost')).length,heavy=deck.cards.filter(card=>card.cost>=4).length;
+  tile.innerHTML='<span class="sample-deck-title"><strong>'+deck.icon+' '+deck.name+'</strong><span>9枚 · 同名3枚まで</span></span><span class="sample-deck-desc">'+deck.desc+'</span><span class="sample-deck-balance">補給 '+resources+'枚　／　高コスト '+heavy+'枚</span><span class="sample-deck-pages">'+pages+'</span><span class="sample-quick-play">このデッキですぐ対戦 ↗</span>';host.appendChild(tile)
+ }
+}
+function showDeckSelect(preselect=null){
+ const panel=document.getElementById('deckSelect');if(!panel)return;panel.style.display='grid';document.getElementById('deckBuilder').style.display='none';renderSampleDecks();
+ const choices=document.getElementById('deckOptions');choices.innerHTML='';
+ if(!savedDecks.length){const empty=document.createElement('div');empty.className='empty-decks';empty.textContent='保存済みデッキはありません。100枚から9枚を選び、新しいデッキを作成してください。';choices.appendChild(empty)}
+ savedDecks.forEach(deck=>{const row=document.createElement('div');row.className='saved-deck-row';const button=document.createElement('button');button.type='button';button.className='deck-choice'+(deck.id===(preselect||selectedDeckId)?' selected':'');button.innerHTML='<h2><span class="accent">🧩</span>'+deck.name+'</h2><p>9枚のカスタムデッキ</p><div class="deck-sample">'+savedDeckCards(deck).slice(0,5).map(card=>card.name).join('／')+(deck.cardIds.length>5?' ほか':'')+'</div>';button.onclick=()=>{selectedDeckId=deck.id;showDeckSelect(deck.id)};const edit=document.createElement('button');edit.type='button';edit.className='deck-edit';edit.textContent='編集';edit.onclick=event=>{event.stopPropagation();showDeckBuilder(deck.id)};row.appendChild(button);row.appendChild(edit);choices.appendChild(row)});
+ const start=document.getElementById('beginBattle');start.disabled=!savedDecks.some(deck=>deck.id===selectedDeckId);start.textContent=selectedDeckId?'対戦開始 — '+(savedDecks.find(deck=>deck.id===selectedDeckId)?.name||'デッキを選択'):'保存済みデッキを選択';start.onclick=()=>{if(selectedDeckId)startGame(selectedDeckId)};
+ document.getElementById('newDeck').onclick=()=>showDeckBuilder();
+}
+function showDeckBuilder(editId=null){
+ builderEditingId=editId;builderFilter='all';builderExpandedId=null;const existing=savedDecks.find(deck=>deck.id===editId);builderCardIds=existing?[...existing.cardIds]:[];
+ document.getElementById('deckSelect').style.display='none';document.getElementById('deckBuilder').style.display='grid';
+ document.getElementById('builderName').value=existing?.name||'';document.getElementById('builderSearch').value='';
+ document.getElementById('cancelDeckEdit').onclick=()=>showDeckSelect(selectedDeckId);
+ document.getElementById('saveDeck').onclick=saveDeckFromBuilder;
+ document.getElementById('builderSearch').oninput=renderBuilder;document.getElementById('builderName').oninput=renderBuilder;
+ ['builderRoleFilter','builderDieFilter','builderEffectFilter','builderSort'].forEach(id=>document.getElementById(id).onchange=renderBuilder);
+ const tabs=document.getElementById('builderTabs');tabs.innerHTML='';
+ [['all','全部'],['burn','火傷'],['breath','呼吸'],['rupture','破裂'],['bleed','出血']].forEach(([id,label])=>{const button=document.createElement('button');button.type='button';button.dataset.filter=id;button.className='filter-tab'+(builderFilter===id?' active':'');button.textContent=label+(id==='all'?' 100':' 25');button.onclick=()=>{builderFilter=id;builderExpandedId=null;renderBuilder()};tabs.appendChild(button)});
+ renderBuilder()
+}
+function cardMatchesEffectFilter(card,filter){
+ if(filter==='all')return true;
+ const page=pageEffects(card),dice=dieEffects(card),all=page.concat(dice);
+ if(filter==='resource')return page.some(effect=>effect.type==='draw'||effect.type==='cost');
+ if(statusNames[filter])return all.some(effect=>effect.status===filter);
+ return page.some((effect,index)=>Object.prototype.hasOwnProperty.call(card.effects||{},filter))||card.dice.some(die=>Object.prototype.hasOwnProperty.call(die.effects||{},filter));
+}
+function renderBuilder(){
+ Array.from(document.getElementById('builderTabs').children).forEach(tab=>{tab.className='filter-tab'+(builderFilter===tab.dataset.filter?' active':'')});
+ const search=document.getElementById('builderSearch').value.trim().toLowerCase(),roleFilter=document.getElementById('builderRoleFilter').value,dieFilter=document.getElementById('builderDieFilter').value,effectFilter=document.getElementById('builderEffectFilter').value,sort=document.getElementById('builderSort').value,collection=document.getElementById('builderCollection');collection.innerHTML='';
+ const entries=deckDefs.flatMap(deck=>deck.cards.map(card=>({deckId:deck.id,deckName:deck.name,card}))).filter(item=>{const card=item.card,searchable=(card.name+' '+card.text+' '+(card.role||'')+' '+card.cost+' '+card.dice.map(die=>labels[die.type]).join(' ')+' '+[...pageEffects(card),...dieEffects(card)].map(effect=>statusNames[effect.status]||effect.type||'').join(' ')).toLowerCase();return(builderFilter==='all'||item.deckId===builderFilter)&&(!search||searchable.includes(search))&&(roleFilter==='all'||card.role===roleFilter)&&(dieFilter==='all'||card.dice.some(die=>die.type===dieFilter))&&cardMatchesEffectFilter(card,effectFilter)});
+ if(sort==='costAsc')entries.sort((a,b)=>a.card.cost-b.card.cost||a.card.name.localeCompare(b.card.name,'ja'));
+ if(sort==='costDesc')entries.sort((a,b)=>b.card.cost-a.card.cost||a.card.name.localeCompare(b.card.name,'ja'));
+ document.getElementById('builderResultCount').textContent=entries.length+'枚';
+ entries.forEach((item,index)=>{
+  const card=item.card,copies=builderCardIds.filter(id=>id===card.id).length,expanded=builderExpandedId===card.id,wrap=document.createElement('article');
+  wrap.className='library-card'+(copies?' chosen':'')+(expanded?' expanded':'');
+  const select=document.createElement('button');select.type='button';select.className='library-select';select.disabled=copies>=3||builderCardIds.length>=9;
+  select.innerHTML='<span class="library-card-top"><span class="card-strength">'+card.strength+'</span><span class="library-cost">🔋 '+card.cost+'</span></span><strong>'+card.name+'</strong><span class="library-theme">'+item.deckName+'</span><span class="library-role">役割：'+(card.role||'マッチ')+'</span><span class="library-dice">'+card.dice.map(die=>icons[die.type]+' '+die.min+'–'+die.max).join('　')+'</span><span class="library-hint">'+(copies?copies+'/3枚採用 · '+(copies>=3?'このカードの上限':'クリックで1枚追加'):'クリックでデッキに追加')+'</span>';
+  select.onclick=()=>{const count=builderCardIds.filter(id=>id===card.id).length;if(builderCardIds.length>=9||count>=3){renderBuilder();document.getElementById('builderNotice').textContent=builderCardIds.length>=9?'デッキは9枚です。先に1枚外してください。':'同じカードは3枚までです。';return}builderCardIds.push(card.id);renderBuilder()};
+  const detailsButton=document.createElement('button');detailsButton.type='button';detailsButton.className='library-detail-toggle';detailsButton.textContent=expanded?'詳細を閉じる':'カード詳細';detailsButton.onclick=()=>{builderExpandedId=expanded?null:card.id;renderBuilder()};
+  const details=document.createElement('div');details.className='library-expanded';details.innerHTML=expandedCardHtml(card,index);
+  wrap.appendChild(select);wrap.appendChild(detailsButton);wrap.appendChild(details);collection.appendChild(wrap)
+ });
+ const chosen=document.getElementById('builderChosen');chosen.innerHTML='';
+ const uniqueIds=[...new Set(builderCardIds)];
+ uniqueIds.forEach((id,index)=>{
+  const card=cardById.get(id);if(!card)return;const copies=builderCardIds.filter(entry=>entry===id).length,row=document.createElement('div');row.className='chosen-card';
+  const label=document.createElement('span');label.textContent=(index+1)+'. '+card.name+' ×'+copies+' · '+card.cost+'コスト';
+  const controls=document.createElement('div');controls.className='copy-controls';
+  const remove=document.createElement('button');remove.type='button';remove.className='copy-remove';remove.textContent='−';remove.setAttribute('aria-label',card.name+'を1枚外す');remove.onclick=()=>{const at=builderCardIds.lastIndexOf(id);if(at>=0)builderCardIds.splice(at,1);renderBuilder()};
+  const amount=document.createElement('b');amount.textContent=copies+'/3';
+  const add=document.createElement('button');add.type='button';add.className='copy-add';add.textContent='＋';add.setAttribute('aria-label',card.name+'を1枚追加');add.disabled=copies>=3||builderCardIds.length>=9;add.onclick=()=>{if(copies<3&&builderCardIds.length<9)builderCardIds.push(id);renderBuilder()};
+  controls.appendChild(remove);controls.appendChild(amount);controls.appendChild(add);row.appendChild(label);row.appendChild(controls);chosen.appendChild(row)
+ });
+ const chosenCards=builderCardIds.map(id=>cardById.get(id)).filter(Boolean),resourceCount=chosenCards.filter(card=>pageEffects(card).some(effect=>effect.type==='draw'||effect.type==='cost')).length,defenseCount=chosenCards.filter(card=>card.role==='防御回避'||card.role==='迎撃反撃').length,lightCount=chosenCards.filter(card=>card.cost<=1).length,midCount=chosenCards.filter(card=>card.cost>=2&&card.cost<=3).length,heavyCount=chosenCards.filter(card=>card.cost>=4).length,average=chosenCards.length?(chosenCards.reduce((sum,card)=>sum+card.cost,0)/chosenCards.length).toFixed(1):'—';
+ document.getElementById('builderBalance').innerHTML='<span>平均 <b>'+average+'</b> / 初期4</span><span>補給 <b>'+resourceCount+'</b>枚</span><span>0–1コスト <b>'+lightCount+'</b></span><span>2–3コスト <b>'+midCount+'</b></span><span>4+コスト <b>'+heavyCount+'</b></span><span>防御・迎撃 <b>'+defenseCount+'</b></span>';
+ document.getElementById('builderCount').textContent=builderCardIds.length+'/9';const name=document.getElementById('builderName').value.trim();document.getElementById('saveDeck').disabled=builderCardIds.length!==9||!name||!validDeckCardIds(builderCardIds);
+ document.getElementById('builderNotice').textContent=builderCardIds.length===9?'9枚選択済み。補給・迎撃・決め手の枚数を確認して保存できます。':'9枚まで選べます。同じカードは最大3枚。補給と主力のコスト配分も確認できます。';
+ document.getElementById('builderResultCount').textContent=entries.length+'枚'
+}
+
+function saveDeckFromBuilder(){
+ const name=document.getElementById('builderName').value.trim();if(builderCardIds.length!==9||!name||!validDeckCardIds(builderCardIds))return;
+ const id=builderEditingId||('deck-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)),record={id,name,cardIds:[...builderCardIds]},at=savedDecks.findIndex(deck=>deck.id===id),previous=at>=0?{...savedDecks[at],cardIds:[...savedDecks[at].cardIds]}:null;if(at>=0)savedDecks[at]=record;else savedDecks.push(record);
+ if(!persistSavedDecks()){if(at>=0)savedDecks[at]=previous;else savedDecks.pop();document.getElementById('builderNotice').textContent='このブラウザーでは保存できませんでした。ページを通常のWebアドレスで開いてください。';return}
+ selectedDeckId=id;builderEditingId=null;showDeckSelect(id)
+}
+const icons={slash:'⚔️',blunt:'🔨',pierce:'🗡️',defense:'🛡️',evade:'💨'};const labels={slash:'斬',blunt:'打',pierce:'貫',defense:'防',evade:'避'};const statusNames={burn:'火傷',bleed:'出血',rupture:'破裂',breath:'呼吸'};const statusIcons={burn:'🔥',bleed:'🩸',rupture:'💥',breath:'🫁'};
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function newStatuses(){return{burn:{power:0,count:0},bleed:{power:0,count:0},rupture:{power:0,count:0},breath:{power:0,count:0}}}
+let game;
+function startGame(deckId=game?.playerDeck?.id||selectedDeckId){if(!deckId){showDeckSelect();return}const saved=savedDecks.find(deck=>deck.id===deckId),sample=sampleDeckFor(deckId),playerDeck=saved?{id:saved.id,name:saved.name,icon:'🧩',desc:'保存済みの9枚カスタムデッキ',cards:savedDeckCards(saved),effects:{}}:sample,rivalDeck=deckDefs[Math.floor(Math.random()*deckDefs.length)];if(!playerDeck||playerDeck.cards.length!==9){showDeckSelect();return}game={round:1,handLimit:9,maxHandSize:9,costMax:MAX_CARD_COST,pCost:4,eCost:4,pHp:75,eHp:75,pStatus:newStatuses(),eStatus:newStatuses(),draw:shuffle(playerDeck.cards),hand:[],enemyDraw:shuffle(enemyDeckFor(rivalDeck.id)),enemyHand:[],intent:null,selected:null,expandedCardIndex:null,over:false,playerDeck,rivalDeck,playerPlayedPages:[],rivalPlayedPages:[]};drawHand(4);drawEnemyCards(4);nextIntent();const player={hp:game.pHp,statuses:game.pStatus,cost:game.pCost,side:'あなた'},rival={hp:game.eHp,statuses:game.eStatus,cost:game.eCost,side:'相手'},events=[];applyDeckTiming(playerDeck,'onMatchStart',player,rival,events,'あなた');applyDeckTiming(rivalDeck,'onMatchStart',rival,player,events,'相手');game.pCost=player.cost;game.eCost=rival.cost;applyTurnStart(events);document.getElementById('deckSelect').style.display='none';document.getElementById('deckBuilder').style.display='none';document.getElementById('overlay').classList.remove('show');document.getElementById('rolllog').textContent=events.join('　／　')||'ダイスはページを選んだあとに振られる。';setLog('相手の次の手とコストを見て、ページを選ぼう。');render()}function drawOneCard(){if(!game.draw.length)return false;game.hand.push(game.draw.pop());return true}
+function drawCards(count=1){let drawn=0;while(drawn<count&&game.hand.length<game.maxHandSize){if(!drawOneCard())break;drawn++}return drawn}
+function drawHand(targetSize=game.handLimit){while(game.hand.length<Math.min(targetSize,game.maxHandSize)){if(!drawCards(1))break}}
+function drawEnemyOne(){if(game.enemyHand.length>=game.maxHandSize||!game.enemyDraw.length)return false;game.enemyHand.push(game.enemyDraw.pop());return true}
+function drawEnemyCards(count=1){let drawn=0;while(drawn<count&&game.enemyHand.length<game.maxHandSize){if(!drawEnemyOne())break;drawn++}return drawn}
+function nextIntent(){let picked=-1,bestCost=-1;for(let i=0;i<game.enemyHand.length;i++){const cost=game.enemyHand[i].cost||0;if(cost<=game.eCost&&cost>bestCost){picked=i;bestCost=cost}}game.intent=picked<0?{name:'コスト回復中',icon:'⏳',cost:0,dice:[],effects:{},isWait:true}:game.enemyHand.splice(picked,1)[0]}
+function setLog(t){document.getElementById('log').textContent=t}
+function roll(d){return Math.floor(Math.random()*(d.max-d.min+1))+d.min}
+function addStatus(target,name,power,count){if(!target[name])target[name]={power:0,count:0};target[name].power+=power;target[name].count+=count}
+function reduceStatus(target,name){if(target[name].count>0){target[name].count--;if(target[name].count<=0){target[name].count=0;target[name].power=0}}}
+function statusHtml(status){return Object.entries(status).filter(([,s])=>s.count>0).map(([n,s])=>`<span class="statuschip ${n}">${statusIcons[n]} ${statusNames[n]} 威力${s.power} / 回数${s.count}</span>`).join('')||'<span class="empty">効果なし</span>'}
+function pulseCombatPortrait(id,critical=false){const portrait=document.getElementById(id);if(!portrait)return;portrait.classList.remove('impact-hit','impact-critical');void portrait.offsetWidth;portrait.classList.add('impact-hit');if(critical)portrait.classList.add('impact-critical')}
+function launchAttackFx(attack,delay){const layer=document.getElementById('impactLayer');if(!layer)return;const attackerId=attack.from==='player'?'playerPortrait':'enemyPortrait',targetId=attack.target==='enemy'?'enemyPortrait':'playerPortrait',bolt=document.createElement('div');bolt.className='attack-fx from-'+attack.from+' type-'+attack.type+(attack.critical?' critical':'');bolt.style.animationDelay=delay+'ms';bolt.setAttribute('aria-hidden','true');const glyph=document.createElement('span');glyph.className='attack-glyph';glyph.textContent=attack.icon||icons[attack.type]||'✦';bolt.appendChild(glyph);layer.appendChild(bolt);bolt.addEventListener('animationstart',()=>{const source=document.getElementById(attackerId);if(source){source.classList.remove('attack-lunge');void source.offsetWidth;source.classList.add('attack-lunge')}},{once:true});bolt.addEventListener('animationend',()=>{const source=document.getElementById(attackerId);source?.classList.remove('attack-lunge');bolt.remove()},{once:true});const impact=document.createElement('div');impact.className='attack-impact target-'+attack.target+' type-'+attack.type+(attack.critical?' critical':'');impact.style.animationDelay=(delay+290)+'ms';impact.setAttribute('aria-hidden','true');impact.textContent=attack.critical?'✦':'✹';layer.appendChild(impact);impact.addEventListener('animationstart',()=>pulseCombatPortrait(targetId,!!attack.critical),{once:true});impact.addEventListener('animationend',()=>impact.remove(),{once:true})}
+function showClashOutcomes(outcomes,details){const host=document.getElementById('rolllog'),layer=document.getElementById('impactLayer');host.dataset.outcomes=JSON.stringify(outcomes||[]);host.dataset.details=details||'';host.innerHTML='';if(layer)layer.innerHTML='';if(outcomes?.length){const row=document.createElement('div');row.className='roll-outcomes';outcomes.forEach((outcome,index)=>{const delay=index*560,badge=document.createElement('span');badge.className='roll-outcome outcome-'+outcome.kind;badge.textContent='ダイス'+outcome.die+'　'+outcome.label;badge.style.animationDelay=delay+'ms';badge.setAttribute('aria-label','ダイス'+outcome.die+' '+outcome.label);row.appendChild(badge);if(outcome.clash){const flash=document.createElement('span');flash.className='clash-flash outcome-'+outcome.kind;flash.style.animationDelay=delay+'ms';flash.setAttribute('aria-hidden','true');layer?.appendChild(flash);flash.addEventListener('animationend',()=>flash.remove(),{once:true})}if(outcome.guard||outcome.blocked){const guard=outcome.guard||outcome.blocked,ripple=document.createElement('span');ripple.className='guard-impact target-'+guard.side+' type-'+guard.type;ripple.style.animationDelay=delay+'ms';ripple.textContent=icons[guard.type]||'🛡️';ripple.setAttribute('aria-hidden','true');layer?.appendChild(ripple);ripple.addEventListener('animationend',()=>ripple.remove(),{once:true})}(outcome.attacks||[]).forEach((attack,attackIndex)=>launchAttackFx(attack,delay+attackIndex*80))});host.appendChild(row)}const summary=document.createElement('div');summary.className='roll-details';summary.textContent=details||'ダイスがぶつからなかった。';host.appendChild(summary)}
+function effectEntries(effectMap={}){return Object.entries(effectMap||{}).flatMap(([timing,list])=>(Array.isArray(list)?list:[list]).filter(effect=>effect&&(effect.status||effect.type==='draw'||effect.type==='cost')).map(effect=>({timing,effect})))}
+function timingDefaultTarget(timing,fallback='self'){return ['onHit','onCriticalHit'].includes(timing)?'opponent':fallback}
+function effectTargetName(effect,timing,defaultTarget){if(effect.target==='self')return '自分';if(effect.target==='opponent')return '相手';return timingDefaultTarget(timing,defaultTarget)==='self'?'自分':'相手'}
+function effectDescription(effect,target){if(effect.type==='draw')return '<b>ドロー</b> '+target+'が'+effect.amount+'枚引く';if(effect.type==='cost')return '<b>コスト回復</b> '+target+'のコスト+'+effect.amount;return '<b>'+(statusNames[effect.status]||effect.status)+'</b> '+target+'に　威力'+effect.power+'／回数'+(effect.count??1)+(effect.threshold?'（火傷'+effect.threshold+'以上で回数+'+(effect.bonusCount||0)+'）':'')}
+function effectIcon(effect){return effect.type==='draw'?'🃏':effect.type==='cost'?'🔋':statusIcons[effect.status]||'✦'}
+function effectListHtml(effectMap={},defaultTarget='opponent'){const entries=effectEntries(effectMap);if(!entries.length)return '<div class="effect-empty">追加効果なし</div>';return entries.map(({timing,effect})=>{const target=effectTargetName(effect,timing,defaultTarget);return '<div class="effect-line"><span class="timing-tag">'+(timingLabels[timing]||timing)+'</span><span class="effect-icon">'+effectIcon(effect)+'</span><span>'+effectDescription(effect,target)+'</span></div>'}).join('')}
+function dieHtml(d,showNotes=true){const notes=effectEntries(d.effects).map(({timing,effect})=>effectIcon(effect)+(timingShortLabels[timing]||timing)+(effect.status?' 威'+effect.power+'×'+(effect.count??1):effect.type==='draw'?' '+effect.amount+'枚':' +'+effect.amount));if(d.effect?.counter)notes.push('反撃'+d.effect.counter);return '<span class="die '+d.type+'"><span class="die-main"><span class="ico">'+icons[d.type]+'</span><b>'+labels[d.type]+'</b> '+d.min+'–'+d.max+'</span>'+(showNotes&&notes.length?'<span class="die-effects">'+notes.join('・')+'</span>':'')+'</span>'}
+function expandedCardHtml(card,index){const pageEffects=effectListHtml(card.effects,'self');return '<div class="card-expanded" aria-label="'+card.name+'のカード詳細"><div class="expanded-head"><div class="expanded-title"><span class="card-strength">'+card.strength+'</span><div><span class="expanded-kicker">PAGE '+String(index+1).padStart(2,'0')+' · '+(card.role||'マッチ')+' · 強さ '+card.strength+' = コスト '+card.cost+'</span><strong>'+card.name+'</strong></div></div><span class="expanded-close-hint">カードの詳細</span></div><p class="expanded-description">'+card.text+'</p><div class="expanded-section"><h3>カード全体の効果</h3>'+pageEffects+'</div><div class="expanded-section"><h3>ダイスごとの効果</h3><div class="expanded-dice">'+card.dice.map((die,i)=>'<div class="expanded-die"><div class="expanded-die-head"><span class="expanded-die-number">ダイス '+(i+1)+'</span>'+dieHtml(die,false)+'</div>'+effectListHtml(die.effects,'self')+(die.effect?.counter?'<div class="counter-line"><span class="timing-tag">防御・回避成功時</span> ↩ 反撃ダメージ '+die.effect.counter+'</div>':'')+'</div>').join('')+'</div></div><div class="expanded-foot">強さと同じ '+card.cost+' コスト · コスト不足でも詳細を確認できます</div></div>'}
+function render(){
+ document.getElementById('round').textContent='ROUND '+String(game.round).padStart(2,'0');
+ document.getElementById('deckMatch').innerHTML='<b>'+game.playerDeck.icon+' '+game.playerDeck.name+'</b>　VS　'+game.rivalDeck.icon+' '+game.rivalDeck.name;
+ document.getElementById('php').textContent=Math.max(0,game.pHp);document.getElementById('ehp').textContent=Math.max(0,game.eHp);
+ document.getElementById('pbar').style.width=Math.max(0,game.pHp/75*100)+'%';document.getElementById('ebar').style.width=Math.max(0,game.eHp/75*100)+'%';
+ document.getElementById('draw').textContent=game.draw.length;document.getElementById('handCount').textContent=game.hand.length;document.getElementById('handMax').textContent=game.maxHandSize;document.getElementById('pcost').textContent=game.pCost;document.getElementById('ecost').textContent=game.eCost;document.getElementById('costMax').textContent=game.costMax;document.getElementById('ecostMax').textContent=game.costMax;
+ document.getElementById('pstatus').innerHTML=statusHtml(game.pStatus);document.getElementById('estatus').innerHTML=statusHtml(game.eStatus);
+ document.getElementById('intent').innerHTML='<div class="intent-name">'+(game.intent.isWait?game.intent.icon:game.rivalDeck.icon)+' '+game.intent.name+'<span class="intent-cost">'+(game.intent.isWait?'回復待ち':'コスト '+game.intent.cost)+' · 相手 '+game.eCost+'/'+game.costMax+'</span></div><div class="intent-dice">'+game.intent.dice.map(die=>dieHtml(die)).join('')+'</div>';
+ const hand=document.getElementById('hand');hand.innerHTML='';hand.style.gridTemplateColumns='repeat('+Math.max(1,game.hand.length)+',minmax(0,1fr))';
+ const count=game.hand.length;
+ game.hand.forEach((card,index)=>{const button=document.createElement('button'),align=index<Math.ceil(count/3)?'expand-left':index>=Math.floor(count*2/3)?'expand-right':'expand-center',locked=card.cost>game.pCost,selected=game.selected===index,expanded=game.expandedCardIndex===index;button.type='button';button.className='hand-slot '+align+(selected?' selected':'')+(locked?' unaffordable':'')+(expanded?' expanded':'');button.title=card.name+' · 強さ '+card.strength+'＝コスト '+card.cost+(locked?' · コスト不足':'')+' · ホバーまたはクリックで詳細';button.setAttribute('aria-label',(index+1)+'枚目 '+card.name+'、強さ'+card.strength+'、コスト'+card.cost+(locked?'、現在はコスト不足':'')+'。クリックで詳細確認／選択');button.setAttribute('aria-pressed',selected?'true':'false');button.setAttribute('aria-expanded',selected||expanded?'true':'false');button.innerHTML='<span class="card-closed"><span class="slot-top"><span class="card-strength">'+card.strength+'</span><span class="slot-index">'+String(index+1).padStart(2,'0')+'</span></span><strong class="slot-name">'+card.name+'</strong><span class="slot-dice">'+card.dice.map(die=>icons[die.type]).join('')+'</span><span class="slot-hint">'+(locked?'コスト不足 · 詳細を見る':'詳細を見る')+'</span></span>'+expandedCardHtml(card,index);button.onclick=event=>{if(event.target.closest?.('.card-expanded'))return;if(game.over)return;game.expandedCardIndex=index;if(locked){game.selected=null;setLog('コストが足りません。現在 '+game.pCost+' ／必要 '+card.cost+'。詳細は確認できます。')}else if(game.selected===index){game.selected=null;game.expandedCardIndex=null}else{game.selected=index}render()};hand.appendChild(button)});
+ document.getElementById('play').disabled=game.over||game.selected===null;document.getElementById('play').textContent=game.selected===null?'ページを使う　↗':'コスト '+game.hand[game.selected]?.cost+' でページを使う　↗';document.getElementById('pass').disabled=game.over
+}function inflict(target,amount){if(amount<=0)return 0;target.hp-=amount;return amount}
+function triggerBurn(target,side,events){const s=target.statuses.burn;if(s.count>0&&s.power>0){const dmg=s.power;inflict(target,dmg);events.push(`${side}火傷-${dmg}`);reduceStatus(target.statuses,'burn')}}
+function triggerBleed(target,side,events){const s=target.statuses.bleed;if(s.count>0&&s.power>0){const dmg=s.power;inflict(target,dmg);events.push(`${side}出血-${dmg}`);reduceStatus(target.statuses,'bleed')}}
+function triggerRupture(target,side,events){const s=target.statuses.rupture;if(s.count>0&&s.power>0){const dmg=s.power;inflict(target,dmg);events.push(`${side}破裂-${dmg}`);reduceStatus(target.statuses,'rupture')}}
+function applyTimingEffects(effectMap,timing,actor,opponent,events,side,defaultTarget='self'){const effects=effectMap?.[timing]||[];for(const effect of (Array.isArray(effects)?effects:[effects])){if(!effect)continue;const target=effect.target==='opponent'?opponent:effect.target==='self'?actor:defaultTarget==='opponent'?opponent:actor,targetSide=target.side|| (target===actor?side:side==='あなた'?'相手':'あなた');if(effect.type==='draw'){const wanted=Math.max(0,effect.amount||0),drawn=targetSide==='あなた'?drawCards(wanted):drawEnemyCards(wanted);events.push(`${targetSide}が${drawn}枚ドロー（${timingLabels[timing]}）`);continue}if(effect.type==='cost'){const before=target.cost||0;target.cost=Math.max(0,Math.min(game.costMax,before+(effect.amount||0)));events.push(`${targetSide}のコスト ${before}→${target.cost}（${timingLabels[timing]}）`);continue}if(!effect.status||effect.power<=0)continue;let count=Number.isFinite(effect.count)?effect.count:1;if(effect.threshold&&target.statuses.burn.count>=effect.threshold)count+=effect.bonusCount||0;if(count<=0)continue;addStatus(target.statuses,effect.status,effect.power,count);events.push(`${targetSide}に${statusIcons[effect.status]||''}${statusNames[effect.status]||effect.status}（${timingLabels[timing]}）威力${effect.power}/回数+${count}`)}}
+function applyPageTiming(page,timing,actor,opponent,events,side){if(!page)return;applyTimingEffects(page.effects,timing,actor,opponent,events,side,'self');for(const die of page.dice||[])applyTimingEffects(die.effects,timing,actor,opponent,events,side,timingDefaultTarget(timing,'self'))}
+function applyDeckTiming(deck,timing,actor,opponent,events,side){applyTimingEffects(deck.effects,timing,actor,opponent,events,side,'self');if(timing==='onMatchStart')for(const card of deck.cards)applyPageTiming(card,timing,actor,opponent,events,side)}
+function applyTurnStart(events){const player={hp:game.pHp,statuses:game.pStatus,cost:game.pCost,side:'あなた'},rival={hp:game.eHp,statuses:game.eStatus,cost:game.eCost,side:'相手'};applyDeckTiming(game.playerDeck,'onTurnStart',player,rival,events,'あなた');applyDeckTiming(game.rivalDeck,'onTurnStart',rival,player,events,'相手');for(const card of game.hand)applyPageTiming(card,'onTurnStart',player,rival,events,'あなた');for(const card of game.enemyHand)applyPageTiming(card,'onTurnStart',rival,player,events,'相手');if(game.intent&&!game.intent.isWait)applyPageTiming(game.intent,'onTurnStart',rival,player,events,'相手');game.pCost=player.cost;game.eCost=rival.cost;game.pHp=player.hp;game.eHp=rival.hp;game.pStatus=player.statuses;game.eStatus=rival.statuses}
+function triggerDieEffects(die,timing,attacker,defender,events,side,defaultTarget='opponent'){applyTimingEffects(die?.effects,timing,attacker,defender,events,side,defaultTarget)}
+function clashWinner(playerDie,playerValue,enemyDie,enemyValue){const attack=d=>d&&['slash','blunt','pierce'].includes(d.type),guard=d=>d&&['defense','evade'].includes(d.type);if(attack(playerDie)&&attack(enemyDie))return playerValue===enemyValue?0:playerValue>enemyValue?1:-1;if(attack(playerDie)&&guard(enemyDie))return enemyValue>=playerValue?-1:1;if(guard(playerDie)&&attack(enemyDie))return playerValue>=enemyValue?1:-1;return playerValue===enemyValue?0:playerValue>enemyValue?1:-1}
+function applyClashTiming(page,die,won,actor,opponent,events,side){const timing=won?'onMatchWin':'onMatchLoss';applyTimingEffects(page?.effects,timing,actor,opponent,events,side,'self');triggerDieEffects(die,timing,actor,opponent,events,side,'self')}
+function maybeCrit(attacker,events,side){const b=attacker.statuses.breath;if(b.count<=0||b.power<=0)return false;const chance=Math.min(100,b.power*5);if(Math.random()*100<chance){reduceStatus(attacker.statuses,'breath');attacker.critSpent++;events.push(`${side}呼吸クリティカル！`);return true}return false}
+function resolve(){
+if(game.over||game.selected===null)return;
+const passing=game.selected==='pass',card=passing?null:game.hand[game.selected],enemy=game.intent||{name:'コスト回復中',icon:'⏳',cost:0,dice:[],effects:{},isWait:true};
+if(!passing&&(!card||card.cost>game.pCost)){game.selected=null;game.expandedCardIndex=null;setLog('コストが足りず、このページは使えません。');render();return}
+if(!passing)game.hand.splice(game.selected,1);
+game.selected=null;game.expandedCardIndex=null;
+const player={hp:game.pHp,statuses:game.pStatus,cost:game.pCost-(card?.cost||0),side:'あなた',critSpent:0},rival={hp:game.eHp,statuses:game.eStatus,cost:game.eCost-(enemy.isWait?0:enemy.cost||0),side:'相手',critSpent:0};
+const events=[],outcomes=[],isAttack=d=>d&&['slash','blunt','pierce'].includes(d.type),isGuard=d=>d&&['defense','evade'].includes(d.type);
+const startP=player.hp,startE=rival.hp;
+const recordOutcome=(die,kind,label,attacks=[],clash=false,guard=null)=>{const outcome={die,kind,label,attacks,clash,guard};outcomes.push(outcome);return outcome};
+if(card){game.playerPlayedPages.push(card);applyPageTiming(card,'onUse',player,rival,events,'あなた')}
+if(!enemy.isWait){game.rivalPlayedPages.push(enemy);applyPageTiming(enemy,'onUse',rival,player,events,'相手')}
+const landAttack=(attacker,defender,die,value,side,reduction=0,pageRef=null)=>{const sideName=side==='YOU'?'あなた':'相手',critical=maybeCrit(attacker,events,sideName),amount=Math.max(0,(critical?Math.round(value*1.2):value)-reduction);attacker.lastHitCritical=critical;if(amount>0){inflict(defender,amount);triggerRupture(defender,side==='YOU'?'相手':'あなた',events);applyTimingEffects(pageRef?.effects,'onHit',attacker,defender,events,sideName,'opponent');triggerDieEffects(die,'onHit',attacker,defender,events,sideName,'opponent');if(critical){applyTimingEffects(pageRef?.effects,'onCriticalHit',attacker,defender,events,sideName,'opponent');triggerDieEffects(die,'onCriticalHit',attacker,defender,events,sideName,'opponent')}}return amount};
+const counter=(die,target)=>{const amount=die.effect?.counter||0;if(amount>0){inflict(target,amount);events.push(`${icons[die.type]}反撃-${amount}`)}return amount};
+for(let i=0;i<Math.max(card?.dice.length||0,enemy.dice.length);i++){
+const pd=card?.dice[i],ed=enemy.dice[i];
+try{
+if(isAttack(pd)){triggerBleed(player,'あなた',events);applyTimingEffects(card?.effects,'onAttackCheck',player,rival,events,'あなた','self');triggerDieEffects(pd,'onAttackCheck',player,rival,events,'あなた','self')}
+if(isAttack(ed)){triggerBleed(rival,'相手',events);applyTimingEffects(enemy.effects,'onAttackCheck',rival,player,events,'相手','self');triggerDieEffects(ed,'onAttackCheck',rival,player,events,'相手','self')}
+if(!pd&&!ed)continue;
+if(isAttack(pd)&&!ed){const pv=roll(pd),amount=landAttack(player,rival,pd,pv,'YOU',0,card);recordOutcome(i+1,'attack','一方攻撃',[{from:'player',target:'enemy',type:pd.type,damage:amount,critical:player.lastHitCritical}]);events.push(`${icons[pd.type]}${pv}→的中-${amount}`);continue}
+if(isAttack(ed)&&!pd){const ev=roll(ed),amount=landAttack(rival,player,ed,ev,'RIVAL',0,enemy);recordOutcome(i+1,'loss','相手の一方攻撃',[{from:'enemy',target:'player',type:ed.type,damage:amount,critical:rival.lastHitCritical}]);events.push(`敵${icons[ed.type]}${ev}→被弾-${amount}`);continue}
+if(isGuard(pd)&&!ed){events.push(`${icons[pd.type]}${roll(pd)}→構え`);recordOutcome(i+1,'guard',pd.type==='evade'?'回避待機':'防御待機',[],false,{side:'player',type:pd.type});continue}
+if(isGuard(ed)&&!pd){events.push(`敵${icons[ed.type]}${roll(ed)}→構え`);recordOutcome(i+1,'guard','相手の構え',[],false,{side:'enemy',type:ed.type});continue}
+const pv=roll(pd),ev=roll(ed),pAttack=isAttack(pd),eAttack=isAttack(ed);
+const winner=clashWinner(pd,pv,ed,ev),outcome=recordOutcome(i+1,winner===1?'win':winner===-1?'loss':'draw',winner===1?'勝ち':winner===-1?'負け':'相打ち',[],true);if(winner!==0){applyClashTiming(card,pd,winner===1,player,rival,events,'あなた');applyClashTiming(enemy,ed,winner===-1,rival,player,events,'相手')}
+if(pAttack&&eAttack){
+if(pv>ev){const amount=landAttack(player,rival,pd,pv,'YOU',0,card);outcome.attacks=[{from:'player',target:'enemy',type:pd.type,damage:amount,critical:player.lastHitCritical}];events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} 的中-${amount}`)}
+else if(ev>pv){const amount=landAttack(rival,player,ed,ev,'RIVAL',0,enemy);outcome.attacks=[{from:'enemy',target:'player',type:ed.type,damage:amount,critical:rival.lastHitCritical}];events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} 被弾-${amount}`)}
+else{const pDamage=landAttack(player,rival,pd,pv,'YOU',0,card),pCritical=player.lastHitCritical,eDamage=landAttack(rival,player,ed,ev,'RIVAL',0,enemy),eCritical=rival.lastHitCritical;outcome.attacks=[{from:'player',target:'enemy',type:pd.type,damage:pDamage,critical:pCritical},{from:'enemy',target:'player',type:ed.type,damage:eDamage,critical:eCritical}];events.push(`${icons[pd.type]}${pv} = ${icons[ed.type]}${ev} 相打ち`)}
+continue;
+}
+if(pAttack&&isGuard(ed)){
+if(ev>=pv){const counterDamage=counter(ed,player);outcome.blocked={side:'enemy',type:ed.type};if(counterDamage)outcome.attacks=[{from:'enemy',target:'player',type:'counter',icon:icons[ed.type]+'↩',damage:counterDamage}];events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} ${ed.type==='evade'?'回避':'防御'}成功`)}
+else{const amount=landAttack(player,rival,pd,pv,'YOU',ed.type==='defense'?ev:0,card);outcome.attacks=[{from:'player',target:'enemy',type:pd.type,damage:amount,critical:player.lastHitCritical}];events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} 的中-${amount}`)}
+continue;
+}
+if(isGuard(pd)&&eAttack){
+if(pv>=ev){const counterDamage=counter(pd,rival);outcome.blocked={side:'player',type:pd.type};if(counterDamage)outcome.attacks=[{from:'player',target:'enemy',type:'counter',icon:icons[pd.type]+'↩',damage:counterDamage}];events.push(`${icons[pd.type]}${pv} > ${icons[ed.type]}${ev} ${pd.type==='evade'?'回避':'防御'}成功`)}
+else{const amount=landAttack(rival,player,ed,ev,'RIVAL',pd.type==='defense'?pv:0,enemy);outcome.attacks=[{from:'enemy',target:'player',type:ed.type,damage:amount,critical:rival.lastHitCritical}];events.push(`${icons[pd.type]}${pv} < ${icons[ed.type]}${ev} 被弾-${amount}`)}
+continue;
+}
+events.push(`${icons[pd.type]}${pv} ／ ${icons[ed.type]}${ev} 守勢`);
+}finally{
+if(isAttack(pd)){applyTimingEffects(card?.effects,'afterAttack',player,rival,events,'あなた','self');triggerDieEffects(pd,'afterAttack',player,rival,events,'あなた','self')}
+if(isAttack(ed)){applyTimingEffects(enemy.effects,'afterAttack',rival,player,events,'相手','self');triggerDieEffects(ed,'afterAttack',rival,player,events,'相手','self')}
+}
+}
+if(player.critSpent===0&&player.statuses.breath.count>0)reduceStatus(player.statuses,'breath');
+if(rival.critSpent===0&&rival.statuses.breath.count>0)reduceStatus(rival.statuses,'breath');
+applyTimingEffects(game.playerDeck.effects,'onTurnEnd',player,rival,events,'あなた','self');
+applyTimingEffects(game.rivalDeck.effects,'onTurnEnd',rival,player,events,'相手','self');
+if(card)applyPageTiming(card,'onTurnEnd',player,rival,events,'あなた');
+if(!enemy.isWait)applyPageTiming(enemy,'onTurnEnd',rival,player,events,'相手');
+triggerBurn(player,'あなた',events);triggerBurn(rival,'相手',events);
+game.pHp=player.hp;game.eHp=rival.hp;game.pStatus=player.statuses;game.eStatus=rival.statuses;game.pCost=player.cost;game.eCost=rival.cost;
+if(card)game.draw=shuffle([...game.draw,card]);
+if(!enemy.isWait)game.enemyDraw=shuffle([...game.enemyDraw,enemy]);
+setLog(`${passing?'何もしない':card.name+'を使用'}。あなた−${startP-game.pHp} HP / 相手−${startE-game.eHp} HP。`);
+render();
+if(game.pHp<=0||game.eHp<=0){showClashOutcomes(outcomes,events.join('　／　'));finish(game.eHp<=0&&game.pHp>0,game.eHp<=0&&game.pHp<=0);return}
+game.round++;game.pCost=Math.min(game.costMax,game.pCost+1);game.eCost=Math.min(game.costMax,game.eCost+1);drawCards(1);drawEnemyCards(1);nextIntent();
+const nextTurnEvents=[];applyTurnStart(nextTurnEvents);showClashOutcomes(outcomes,[events.join('　／　'),nextTurnEvents.join('　／　')].filter(Boolean).join('　／　'));
+render();
+}
+
+function finish(win,draw=false){if(game.over)return;const player={hp:game.pHp,statuses:game.pStatus,cost:game.pCost,side:'あなた'},rival={hp:game.eHp,statuses:game.eStatus,cost:game.eCost,side:'相手'},events=[],playerTiming=win?'onMatchWin':'onMatchLoss',rivalTiming=win?'onMatchLoss':'onMatchWin';if(!draw){applyTimingEffects(game.playerDeck.effects,playerTiming,player,rival,events,'あなた','self');applyTimingEffects(game.rivalDeck.effects,rivalTiming,rival,player,events,'相手','self')}game.pHp=player.hp;game.eHp=rival.hp;game.pStatus=player.statuses;game.eStatus=rival.statuses;game.pCost=player.cost;game.eCost=rival.cost;game.over=true;document.getElementById('resultIcon').textContent=draw?'⚖️':win?'🏆':'💥';document.getElementById('resultTitle').textContent=draw?'DRAW':win?'VICTORY':'DEFEAT';document.getElementById('resultText').textContent=draw?'両者が同時に倒れた。引き分け。':win?'状態異常を重ね、相手を倒した！':'攻撃を受けきれなかった…。';if(events.length){const host=document.getElementById('rolllog');let old=[];try{old=JSON.parse(host.dataset.outcomes||'[]')}catch(error){}showClashOutcomes(old,[host.dataset.details,events.join('　／　')].filter(Boolean).join('　／　'))}document.getElementById('overlay').classList.add('show');render()}
+document.getElementById('play').addEventListener('click',resolve);document.getElementById('pass').addEventListener('click',()=>{if(!game.over){game.selected='pass';resolve()}});document.getElementById('reset').addEventListener('click',showDeckSelect);showDeckSelect();
+</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
